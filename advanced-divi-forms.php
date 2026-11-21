@@ -8,6 +8,7 @@
  * Requires PHP: 8.2
  * Author: z10n-dev
  * License: GPL-2.0-or-later
+ * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: advanced-divi-forms
  * Update URI: https://github.com/z10n-dev/advanced-divi-forms
  *

@@ -181,12 +181,11 @@ Trusted server-side integrations can also use:
 
 Forms, answers and templates use private custom post types with administrator-only
 capabilities, no public queries and no REST exposure. No visitor IP/user-agent is
-collected. No records are removed on plugin deactivation. There is no automatic
-retention deadline or WordPress privacy exporter/eraser yet: set up the required
-policy and workflow before enabling capture. Answers can be permanently deleted
-individually in Forms. Network/multisite-wide form management is not provided.
-
-Repository (create this first): https://github.com/z10n-dev/advanced-divi-forms
+collected. No records are removed on plugin deactivation. Retention is opt-in and
+off by default, and the WordPress privacy exporter/eraser match addresses exactly;
+see **Privacy, retention and access** below before enabling capture. Answers can be
+permanently deleted individually in Forms. Network/multisite-wide form management
+is not provided.
 
 ## Submission management
 
@@ -385,6 +384,20 @@ wp i18n make-mo languages/advanced-divi-forms-de_DE.po languages
 untranslated, if the catalogues disagree on the entry count, or if placeholders
 such as `%1$s` change. Only English and German are supported; add further locales
 by copying the `.po`, compiling it with `wp i18n make-mo` and keeping it complete.
+
+## Licence and distribution
+
+Advanced Divi Forms is released under the **GNU General Public License v2.0 or
+later**. The full text is in `LICENSE`, the plugin header carries
+`License: GPL-2.0-or-later` plus the licence URI, and the build ZIP ships
+`LICENSE` and `readme.txt` alongside the plugin files.
+
+`readme.txt` is in the WordPress.org format (description, requirements,
+installation, FAQ, changelog, upgrade notice). Its `Stable tag` must match the
+plugin header version: `scripts/check-version.sh` fails the build otherwise, so a
+release cannot advertise two different versions. If the plugin is ever submitted
+to the WordPress.org directory, the listing needs that file plus screenshots and
+an SVN checkout; the ZIP from GitHub Releases is the primary distribution channel.
 
 ## Setup
 

@@ -59,6 +59,11 @@ jobs:
           test -f advanced-divi-forms.php
           grep -q 'Plugin Name: Advanced Divi Forms' \
             advanced-divi-forms.php
+          test -f LICENSE
+          grep -q 'GNU GENERAL PUBLIC LICENSE' LICENSE
+          test -f readme.txt
+          grep -q 'License: GPLv2 or later' readme.txt
+          grep -q 'License URI: https://www.gnu.org/licenses/gpl-2.0.html' readme.txt
 
       - name: Check PHP syntax
         run: |

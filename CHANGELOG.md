@@ -7,6 +7,22 @@ All notable changes to Advanced Divi Forms. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `LICENSE` with the full GNU General Public License version 2 text, matching the
+  `License: GPL-2.0-or-later` header, plus a `License URI` header. The build ZIP
+  ships the file so a distributed copy always carries its licence.
+- `readme.txt` in the WordPress.org format (description, requirements,
+  installation, FAQ, changelog, upgrade notice) with `Stable tag` matching the
+  plugin header. `scripts/build-plugin.sh` includes it in the release ZIP.
+- `scripts/check-version.sh` fails when the readme's `Stable tag` and the plugin
+  version differ, and the CI structure check asserts both licence and readme files.
+
+### Fixed
+
+- README no longer claims that retention and the WordPress privacy exporter/eraser
+  are missing; both have existed since 0.11.0.
+
 ## [0.13.0]
 
 ### Added
