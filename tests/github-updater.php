@@ -58,6 +58,11 @@ $release     = array(
 		),
 	),
 );
+adf_test_expect( is_wp_error( adf_parse_github_release( $release ) ), 'Unsigned ZIPs must not be offered.' );
+$release['assets'][] = array( 'name' => 'advanced-divi-forms.zip.sig', 'browser_download_url' => $package_url . '.sig' );
+$other_tag = $release;
+$other_tag['assets'][1]['browser_download_url'] = str_replace( 'v0.1.2', 'v0.1.3', $package_url ) . '.sig';
+adf_test_expect( is_wp_error( adf_parse_github_release( $other_tag ) ), 'The signature must belong to the same tag.' );
 $GLOBALS['adf_test_release'] = $release;
 
 // WordPress needs metadata for both response and no_update entries.

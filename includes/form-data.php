@@ -127,7 +127,7 @@ function adf_field_text( $value ) {
 }
 
 /**
- * Resolve one verified address: the caller's validated value wins, otherwise
+ * Resolve a matching address, not proof of ownership. Prefer the caller’s valid address, otherwise
  * exactly one distinct valid address across email-like field IDs. Ambiguity
  * returns an empty string rather than assigning the wrong person's data.
  *

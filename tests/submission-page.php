@@ -23,6 +23,7 @@ try {
 	adf_render_submissions( get_post( $form ) );
 	$html = ob_get_clean();
 	adf_page_expect( str_contains( $html, 'adf_export_submissions' ) && str_contains( $html, 'Export all to Excel' ), 'The submission page must provide a scoped Excel-export POST form.' );
+	adf_page_expect( str_contains( $html, 'adf_set_privacy_review' ) && str_contains( $html, 'name="manual_review"' ), 'Admins need the form privacy controls.' );
 	$_GET['adf_paged'] = 1;
 	ob_start();
 	adf_render_submissions( get_post( $form ) );

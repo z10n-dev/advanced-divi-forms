@@ -110,6 +110,7 @@ function adf_render_submission_list( $form ) {
 		<h1><?php echo esc_html( $form->post_title ); ?></h1>
 		<p><a href="<?php echo esc_url( adf_forms_url() ); ?>">&larr; <?php esc_html_e( 'All Forms', 'advanced-divi-forms' ); ?></a></p>
 		<h2><?php esc_html_e( 'Submissions', 'advanced-divi-forms' ); ?></h2>
+		<?php adf_render_privacy_review( $form->ID ); ?>
 		<?php adf_render_submission_views( $form->ID, $filters ); ?>
 		<?php adf_render_submission_filters( $form->ID, $filters ); ?>
 		<p class="adf-result-count">

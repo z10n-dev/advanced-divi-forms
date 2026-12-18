@@ -7,6 +7,44 @@ All notable changes to Advanced Divi Forms. The format follows
 
 ## [Unreleased]
 
+## [0.14.0]
+
+### Changed
+
+- Separate current forms from archived modules without deleting
+  submissions. Clarify Divi notification and visitor confirmation settings.
+- Recheck filtered retention candidates before deletion. Register the bundled
+  translation path for on-demand loading and guard direct access to the key file.
+
+### Added
+
+- ADF-003: sign the tested release ZIP with Ed25519 and publish the detached
+  `.zip.sig`. Active installations check the package, release tag and pinned
+  public key before WordPress unpacks the update. Unsigned updates are rejected.
+- `LICENSE` with the full GNU General Public License version 2 text, matching the
+  `License: GPL-2.0-or-later` header, plus a `License URI` header. The build ZIP
+  ships the file so a distributed copy always carries its licence.
+- `readme.txt` in the WordPress.org format (description, requirements,
+  installation, FAQ, changelog, upgrade notice) with `Stable tag` matching the
+  plugin header. `scripts/build-plugin.sh` includes it in the release ZIP.
+- `scripts/check-version.sh` fails when the readme's `Stable tag` and the plugin
+  version differ, and the CI structure check asserts both licence and readme files.
+
+### Fixed
+
+- ADF-004: pin actions and the MySQL service image, reject artifact digest
+  mismatches, use locked browser-test dependencies, and propose dependency
+  updates through weekly Dependabot pull requests.
+- ADF-002: distinguish email matching from identity verification. Administrators
+  can require separate manual review for a form’s privacy requests instead of
+  automatically exporting or erasing matching answers.
+- ADF-001: paginate WordPress privacy exports and erasures, including legacy
+  submissions. Large requests no longer silently stop after 1,000 direct matches
+  or 5,000 legacy candidates. Failed deletions are reported without blocking
+  later matches.
+- README no longer claims that retention and the WordPress privacy exporter/eraser
+  are missing; both have existed since 0.11.0.
+
 ## [0.13.0]
 
 ### Added
@@ -132,7 +170,9 @@ All notable changes to Advanced Divi Forms. The format follows
 
 - Red destructive buttons, consistent spacing and aligned delete confirmations.
 
-[Unreleased]: https://github.com/z10n-dev/advanced-divi-forms/compare/v0.12.0...main
+[Unreleased]: https://github.com/z10n-dev/advanced-divi-forms/compare/v0.14.0...main
+[0.14.0]: https://github.com/z10n-dev/advanced-divi-forms/compare/v0.13.0...v0.14.0
+[0.13.0]: https://github.com/z10n-dev/advanced-divi-forms/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/z10n-dev/advanced-divi-forms/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/z10n-dev/advanced-divi-forms/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/z10n-dev/advanced-divi-forms/compare/v0.9.0...v0.10.0

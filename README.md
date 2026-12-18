@@ -131,6 +131,11 @@ It handles at most 100 matching source posts per batch, with a Continue button w
 includes registered public post types and Divi library/theme-builder layouts.
 There is no need to resubmit an answer just to discover a form. Records are keyed
 by source post ID plus persistent module UUID, not a position-dependent CSS index.
+The **Current forms** view excludes removed modules and deleted source pages.
+Open **Archive** to view their saved submissions. Restoring a page and module
+with the same source ID and UUID restores the original entry. The archive does
+not change the retention policy.
+
 Discovery results distinguish source posts checked, form definitions found and
 forms indexed. Definitions without a UUID appear under **Detected Forms Requiring
 Attention**, with the source page and next step, rather than silently disappearing.
@@ -181,12 +186,11 @@ Trusted server-side integrations can also use:
 
 Forms, answers and templates use private custom post types with administrator-only
 capabilities, no public queries and no REST exposure. No visitor IP/user-agent is
-collected. No records are removed on plugin deactivation. There is no automatic
-retention deadline or WordPress privacy exporter/eraser yet: set up the required
-policy and workflow before enabling capture. Answers can be permanently deleted
-individually in Forms. Network/multisite-wide form management is not provided.
-
-Repository (create this first): https://github.com/z10n-dev/advanced-divi-forms
+collected. No records are removed on plugin deactivation. Retention is opt-in and
+off by default, and the WordPress privacy exporter/eraser match addresses exactly;
+see **Privacy, retention and access** below before enabling capture. Answers can be
+permanently deleted individually in Forms. Network/multisite-wide form management
+is not provided.
 
 ## Submission management
 
@@ -273,7 +277,20 @@ wp option get adf_retention_last_run --format=json
 The plugin registers its own exporter and eraser, available under
 **Tools → Export Personal Data** and **Tools → Erase Personal Data**.
 
-Matching is exact and conservative. New receipts store the address that Divi
+**An email match is not proof of authorship.** WordPress can confirm access to a
+mailbox at request time, not who originally submitted the form. Sending a
+confirmation email does not establish that either.
+
+For sensitive forms, open **Forms → [form] → Privacy requests for this form**,
+choose **Manual review** and save. This administrator-only setting applies to
+existing and future answers, including Trash. The WordPress privacy tools omit
+their contents and flag matching answers for separate review. Verify the link to
+each answer through a trusted independent channel before handling it manually.
+Do not switch back to exact matching to approve one person: the mode applies
+to the whole form. It does not change normal administrator access, Excel exports,
+retention, or previously generated export files.
+
+**Exact email match** remains the default. New receipts store the address that Divi
 validated for the email field in `_adf_email`. Legacy receipts without it qualify
 only when exactly one email-like field ID (for example `email`, `e-mail`,
 `email_address`) carries exactly one valid address. Anything ambiguous — two
@@ -282,6 +299,12 @@ assigned to the request. The export then states that older submissions could not
 be matched, and erasure reports them as retained for manual review instead of
 guessing. Erasure permanently deletes exactly the matched submissions, including
 matched answers in Trash; it never touches another person's record.
+
+Both tools process up to 100 candidates per page. Erasure resumes after the
+last examined ID, including when a deletion requires manual review. Continue
+with the same administrator. If the temporary progress marker expires (one hour
+of inactivity) or is evicted, restart from the first page. Deletions already
+completed are permanent.
 
 ### Dedicated submission capabilities
 
@@ -386,6 +409,45 @@ untranslated, if the catalogues disagree on the entry count, or if placeholders
 such as `%1$s` change. Only English and German are supported; add further locales
 by copying the `.po`, compiling it with `wp i18n make-mo` and keeping it complete.
 
+## Licence and distribution
+
+Advanced Divi Forms is released under the **GNU General Public License v2.0 or
+later**. The full text is in `LICENSE`, the plugin header carries
+`License: GPL-2.0-or-later` plus the licence URI, and the build ZIP ships
+`LICENSE` and `readme.txt` alongside the plugin files.
+
+`readme.txt` is in the WordPress.org format (description, requirements,
+installation, FAQ, changelog, upgrade notice). Its `Stable tag` must match the
+plugin header version: `scripts/check-version.sh` fails the build otherwise, so a
+release cannot advertise two different versions. If the plugin is ever submitted
+to the WordPress.org directory, the listing needs that file plus screenshots and
+an SVN checkout; the ZIP from GitHub Releases is the primary distribution channel.
+
+## Signed GitHub updates
+
+The active plugin accepts only newer releases with the exact repository URLs for
+`advanced-divi-forms.zip` and `advanced-divi-forms.zip.sig`. The WordPress
+upgrader checks the detached Ed25519 signature before unpacking. Verification
+requires PHP Sodium support. Missing, invalid or oversized downloads fail closed
+(limit: 16 MiB for the ZIP). A manual ZIP upload, an inactive plugin or an older
+unsigned installation cannot enforce this check. Verify the initial installation
+independently and trust the public key from a separate trusted copy.
+
+The signature file contains 64 raw bytes. The signed message is the UTF-8 string
+`advanced-divi-forms.zip\n<TAG>\n<ZIP_SHA256_HEX>\n` (literal LF separators,
+exact Git tag including `v`, lowercase hexadecimal hash, final LF). The public
+key in `includes/release-key.php` is pinned, not downloaded from the release.
+
+Before tagging, restrict the GitHub environment `release` to approved release
+tags and require independent approval. Store `ADF_RELEASE_SIGNING_SEED` only in
+that environment: 32 random bytes encoded as 64 hexadecimal characters matching
+the pinned key. Keep a private offline backup. Do not commit it or pass it as a
+command argument. The release runner requires PHP CLI with Sodium and ZipArchive.
+Only the signing step receives the secret; it signs the tested artifact without
+rebuilding it. CI tests use unrelated ephemeral keys. A compromise of the signing
+environment is not covered. Plan a separately authenticated key migration before
+rotating the public key; replacing it alone would strand existing installations.
+
 ## Setup
 
 1. Push this repository to GitHub. Make it **public**: public GitHub release downloads require no credentials.
@@ -395,7 +457,7 @@ by copying the `.po`, compiling it with `wp i18n make-mo` and keeping it complet
    git tag v0.1.0
    git push origin v0.1.0
    ```
-   The tag must point to a commit on `main`. The workflow checks this and creates a GitHub release with `advanced-divi-forms.zip`.
+   The tag must point to a commit on `main`. The workflow checks this and creates a GitHub release with `advanced-divi-forms.zip` and its `.sig` file.
 4. Download the **release asset ZIP** (not GitHub's autogenerated source ZIP), and install via WordPress → Plugins → Add New → Upload Plugin. Activate.
 5. Enable automatic updates for Advanced Divi Forms on the Plugins screen.
 6. For the next version, update the `Version:` header and `ADF_PLUGIN_VERSION`, merge into main after CI, tag it `v0.2.0` and push the tag.
@@ -419,6 +481,24 @@ by copying the `.po`, compiling it with `wp i18n make-mo` and keeping it complet
 - Before enabling unattended updates on a live site, test an update on a nonproduction WordPress installation and keep backups.
 
 ## CI and release smoke test
+
+Both workflows reference actions by full upstream commit SHA and MySQL by
+image digest. The comments beside action pins record the reviewed releases.
+Checkout does not persist credentials; fetching `main` assumes the repository
+is public. The release job runs only for a pushed version tag. All artifact
+downloads fail on digest mismatch. Runner images, PHP and WordPress test
+versions still follow the compatibility matrix, not a fully frozen environment.
+
+For the browser audit run `npm ci --ignore-scripts` from the repository root,
+then `./node_modules/.bin/playwright install --only-shell chromium` (add
+`--with-deps` on a disposable Linux runner). Never install floating test
+packages at runtime. The Node files are not part of the plugin ZIP.
+
+Dependabot proposes weekly GitHub Actions, npm and Composer updates. Review
+upstream tags against their full commit IDs, inspect lockfile changes, and test
+before merging. No automatic merge is configured here. The version check also
+applies to dependency PRs: fold accepted updates into a version-bumped PR rather
+than bypassing it. Recheck the MySQL image digest when refreshing the test stack.
 
 Every pull request, release tag, and manual workflow run checks PHP syntax,
 WordPress Coding Standards, and plugin versions. CI then builds the release ZIP

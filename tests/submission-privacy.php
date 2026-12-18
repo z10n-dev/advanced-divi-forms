@@ -26,6 +26,29 @@ try {
 	adf_privacy_expect( is_wp_error( $invalid ) && 0 === adf_retention_days(), 'Enabling retention without a positive period must be rejected.' );
 	$saved = adf_save_retention_settings( array( 'enabled' => true, 'days' => 30 ) );
 	adf_privacy_expect( true === $saved && 30 === adf_retention_days() && adf_retention_enabled(), 'A validated explicit period must enable retention.' );
+	// A third-party filter must run, but cannot expand the retention policy.
+	$filtered = false;
+	$expand = static function ( $posts, $query ) use ( $new, $form ) {
+		if ( 'adf_submission' === $query->get( 'post_type' ) && 'ids' === $query->get( 'fields' ) ) {
+			return array( $new, $form );
+		}
+		return $posts;
+	};
+	add_filter( 'posts_pre_query', $expand, 10, 2 );
+	$observe = static function ( $where, $query ) use ( &$filtered ) {
+		if ( 'adf_submission' === $query->get( 'post_type' ) ) {
+			$filtered = true;
+		}
+		return $where;
+	};
+	add_filter( 'posts_where', $observe, 10, 2 );
+	try {
+		adf_privacy_expect( 0 === adf_run_retention_cleanup() && get_post( $new ) && get_post( $form ), 'A filtered result must never delete fresh submissions or forms.' );
+	} finally {
+		remove_filter( 'posts_pre_query', $expand, 10 );
+		remove_filter( 'posts_where', $observe, 10 );
+	}
+	adf_privacy_expect( $filtered, 'Retention must respect WordPress query filters.' );
 	adf_run_retention_cleanup();
 	adf_privacy_expect( ! get_post( $old ) && get_post( $new ), 'Configured retention must delete only synthetic records older than the period.' );
 	adf_privacy_expect( get_post( $form ) && 'adf_form' === get_post( $form )->post_type, 'Retention must never delete forms.' );
@@ -55,6 +78,24 @@ try {
 	$erased = call_user_func( $erasers['advanced-divi-forms']['callback'], 'person@example.org', 1 );
 	adf_privacy_expect( 2 === $erased['items_removed'] && $erased['done'] && ! get_post( $person ) && ! get_post( $legacy ), 'Erasure must delete exactly the matched records.' );
 	adf_privacy_expect( get_post( $other ) && get_post( $ambiguous ), 'Erasure must never delete a different or ambiguous person.' );
+	$sensitive = adf_register_form( 'sensitive-' . wp_generate_uuid4(), 'Private form' );
+	$created[] = $sensitive;
+	$address = 'match@example.org';
+	$public_id = adf_store_submission( $form, array( 'email' => $address, 'name' => 'Ordinary' ) );
+	$created[] = $public_id;
+	$held = adf_store_submission( $sensitive, array( 'email' => $address, 'name' => 'Confidential' ) );
+	$created[] = $held;
+	$past = adf_store_submission( $sensitive, array( 'email' => $address, 'name' => 'Confidential legacy' ) );
+	$created[] = $past;
+	delete_post_meta( $past, '_adf_email' );
+	wp_update_post( array( 'ID' => $past, 'post_status' => 'trash' ) );
+	update_post_meta( $sensitive, '_adf_manual_privacy_review', '1' );
+	$export = adf_privacy_export_submissions( $address );
+	$json = wp_json_encode( $export['data'] );
+	adf_privacy_expect( str_contains( $json, 'Ordinary' ) && ! str_contains( $json, 'Confidential' ) && str_contains( $json, 'adf-manual-review' ), 'Manual review must withhold sensitive values and give a generic notice.' );
+	$erase = adf_privacy_erase_submissions( $address );
+	adf_privacy_expect( 1 === $erase['items_removed'] && 2 === $erase['items_retained'] && $erase['messages'] && ! get_post( $public_id ) && get_post( $held ) && get_post( $past ), 'Sensitive matches must be retained, including legacy trash.' );
+	adf_privacy_expect( ! str_contains( wp_json_encode( $erase['messages'] ), 'could not be deleted' ), 'Manual review is not a deletion failure.' );
 	WP_CLI::success( 'Retention, privacy export/erasure and capability-separated policy passed.' );
 } finally {
 	foreach ( $privacy_users as $user_id ) { if ( get_userdata( $user_id ) ) { require_once ABSPATH . 'wp-admin/includes/user.php'; wp_delete_user( $user_id ); } }

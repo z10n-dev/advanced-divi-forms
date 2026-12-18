@@ -12,6 +12,8 @@ fi
 mkdir -p "$PLUGIN_DIR"
 cp advanced-divi-forms.php "$PLUGIN_DIR/"
 cp uninstall.php "$PLUGIN_DIR/"
+cp LICENSE "$PLUGIN_DIR/"
+cp readme.txt "$PLUGIN_DIR/"
 
 for dir in includes templates assets languages; do
   if [[ -d "$dir" ]]; then

@@ -41,6 +41,7 @@ $transport_error = null;
 $body_override = null;
 $headers = array();
 $release = array( 'tag_name' => 'v9.0.1', 'assets' => array( array( 'name' => 'advanced-divi-forms.zip', 'browser_download_url' => 'https://github.com/z10n-dev/advanced-divi-forms/releases/download/v9.0.1/advanced-divi-forms.zip' ) ) );
+$release['assets'][1] = array( 'name' => 'advanced-divi-forms.zip.sig', 'browser_download_url' => $release['assets'][0]['browser_download_url'] . '.sig' );
 $http = static function ( $preempt, $args, $url ) use ( &$calls, &$release, &$http_status, &$transport_error, &$body_override, &$headers, &$wporg_calls ) {
 	if ( 'https://api.github.com/repos/z10n-dev/advanced-divi-forms/releases/latest' === $url ) {
 		++$calls;
@@ -58,6 +59,7 @@ try {
 	$old = $release;
 	$old['tag_name'] = 'v0.1.0';
 	$old['assets'][0]['browser_download_url'] = 'https://github.com/z10n-dev/advanced-divi-forms/releases/download/v0.1.0/advanced-divi-forms.zip';
+	$old['assets'][1] = array( 'name' => 'advanced-divi-forms.zip.sig', 'browser_download_url' => $old['assets'][0]['browser_download_url'] . '.sig' );
 	set_transient( 'adf_github_latest_release', $old, 6 * HOUR_IN_SECONDS );
 	$cached = adf_get_github_update();
 	adf_update_expect( '0.1.0' === $cached['version'] && 0 === $calls, 'Routine checks must preserve the existing cache policy.' );
@@ -97,6 +99,7 @@ try {
 	foreach ( array( ADF_PLUGIN_VERSION, '0.0.1', '9.0.1' ) as $version ) {
 		$release['tag_name'] = 'v' . $version;
 		$release['assets'][0]['browser_download_url'] = 'https://github.com/z10n-dev/advanced-divi-forms/releases/download/v' . $version . '/advanced-divi-forms.zip';
+		$release['assets'][1] = array( 'name' => 'advanced-divi-forms.zip.sig', 'browser_download_url' => $release['assets'][0]['browser_download_url'] . '.sig' );
 		adf_get_github_update( true );
 		wp_update_plugins( array( 'adf_integration_test' => true ) );
 		$native = get_site_transient( 'update_plugins' );

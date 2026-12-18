@@ -82,6 +82,8 @@ adf_i18n_expect( $translated >= count( $pot->entries ) - count( $identical_in_ge
 // German keeps the source placeholder order here, including positional ones.
 adf_i18n_expect( array() === $mismatched, 'Placeholder mismatch between source and German: ' . implode( ' | ', array_slice( $mismatched, 0, 5 ) ) );
 
+$headers = get_file_data( ADF_PLUGIN_FILE, array( 'path' => 'Domain Path' ) );
+adf_i18n_expect( '/languages' === $headers['path'], 'Declare the bundled language directory for automatic translation loading.' );
 $original     = get_locale();
 $force_locale = static function () {
 	return 'de_DE';
@@ -95,9 +97,8 @@ try {
 	// WordPress 6.5+ caches the just-in-time load per domain and locale, so the
 	// domain has to be dropped before the German catalogue can be picked up.
 	if ( function_exists( 'unload_textdomain' ) ) {
-		unload_textdomain( 'advanced-divi-forms' );
+		unload_textdomain( 'advanced-divi-forms', true );
 	}
-	adf_load_textdomain();
 	// WordPress 6.5+ loads translations just in time, so is_textdomain_loaded()
 	// can stay false until a string is requested; the translated string itself is
 	// the contract that matters.
@@ -108,9 +109,8 @@ try {
 } finally {
 	remove_filter( 'locale', $force_locale, 99 );
 	if ( function_exists( 'unload_textdomain' ) ) {
-		unload_textdomain( 'advanced-divi-forms' );
+		unload_textdomain( 'advanced-divi-forms', true );
 	}
-	adf_load_textdomain();
 }
 
 adf_i18n_expect( $original === get_locale(), 'The original locale must be restored after the German check, got ' . get_locale() . '.' );

@@ -35,7 +35,7 @@ function adf_can_use_divi_settings() {
  * @return array
  */
 function adf_divi_attribute_schema() {
-	$options = array( '0' => array( 'label' => __( 'Default / Disabled', 'advanced-divi-forms' ) ) );
+	$options = array( '0' => array( 'label' => __( 'Use Divi email', 'advanced-divi-forms' ) ) );
 	if ( adf_can_use_divi_settings() ) {
 		$templates = get_posts(
 			array(
@@ -50,22 +50,24 @@ function adf_divi_attribute_schema() {
 			$options[ (string) $template->ID ] = array( 'label' => $template->post_title . ' (#' . $template->ID . ')' );
 		}
 	}
-	$definitions = array(
+	$confirmation_options             = $options;
+	$confirmation_options[0]['label'] = __( 'No confirmation', 'advanced-divi-forms' );
+	$definitions                      = array(
 		'notificationTemplate'   => array(
-			'label'       => __( 'Notification Template', 'advanced-divi-forms' ),
-			'description' => __( 'Replace the existing recipient email with a published HTML template. Default keeps Divi delivery unchanged.', 'advanced-divi-forms' ),
+			'label'       => __( '1. Notification to Divi recipients', 'advanced-divi-forms' ),
+			'description' => __( 'Divi sends this email to the addresses in its Email field. A template replaces the subject and message, not the recipients. It does not send another email.', 'advanced-divi-forms' ),
 			'component'   => 'divi/select',
 			'props'       => array( 'options' => (object) $options ),
 		),
 		'confirmationTemplate'   => array(
-			'label'       => __( 'Sender Confirmation Template', 'advanced-divi-forms' ),
-			'description' => __( 'Optional confirmation, sent only after the recipient email succeeds. Disabled by default.', 'advanced-divi-forms' ),
+			'label'       => __( '2. Confirmation to the visitor', 'advanced-divi-forms' ),
+			'description' => __( 'Optional extra email to the address entered in the form field below. Sent only after Divi reports success.', 'advanced-divi-forms' ),
 			'component'   => 'divi/select',
-			'props'       => array( 'options' => (object) $options ),
+			'props'       => array( 'options' => (object) $confirmation_options ),
 		),
 		'confirmationEmailField' => array(
-			'label'       => __( 'Sender Email Field ID', 'advanced-divi-forms' ),
-			'description' => __( 'Stable ID of an Email-type field. Leave blank for email. A valid Email field is required for confirmations.', 'advanced-divi-forms' ),
+			'label'       => __( 'Visitor email field ID', 'advanced-divi-forms' ),
+			'description' => __( 'Enter the ID of the visitor’s email field, not an address. Leave blank to use the field with ID email.', 'advanced-divi-forms' ),
 			'component'   => 'divi/text',
 			'props'       => array(),
 		),
@@ -81,8 +83,8 @@ function adf_divi_attribute_schema() {
 			),
 		),
 	);
-	$advanced    = array();
-	$priority    = 20;
+	$advanced                         = array();
+	$priority                         = 20;
 	foreach ( $definitions as $key => $definition ) {
 		$advanced[ $key ] = array(
 			'groupType' => 'group-item',

@@ -70,5 +70,26 @@ if [[ "${1:-}" == "release" ]]; then
   fi
 fi
 
+# The WordPress.org readme must describe the same release as the plugin header,
+# otherwise a distributed ZIP advertises a different version than it contains.
+if [[ -f readme.txt ]]; then
+  STABLE_TAG=$(
+    sed -nE 's/^[[:space:]]*Stable tag:[[:space:]]*([0-9]+\.[0-9]+\.[0-9]+)[[:space:]]*$/\1/p' \
+      readme.txt | head -1
+  )
+
+  if [[ -z "$STABLE_TAG" ]]; then
+    echo "::error::readme.txt has no valid Stable tag"
+    exit 1
+  fi
+
+  if [[ "$STABLE_TAG" != "$HEADER_VERSION" ]]; then
+    echo "::error::readme.txt Stable tag and plugin version differ"
+    exit 1
+  fi
+
+  echo "Readme stable tag: $STABLE_TAG"
+fi
+
 echo "Version checks passed"
 

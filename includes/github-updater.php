@@ -27,21 +27,35 @@ function adf_parse_github_release( $release ) {
 	}
 	$expected = 'https://github.com/z10n-dev/advanced-divi-forms/releases/download/' . $tag . '/advanced-divi-forms.zip';
 	$assets   = $release['assets'] ?? array();
-	if ( is_array( $assets ) ) {
-		foreach ( $assets as $asset ) {
-			if ( is_array( $asset ) && 'advanced-divi-forms.zip' === ( $asset['name'] ?? '' ) && ( $asset['browser_download_url'] ?? '' ) === $expected ) {
-				return array(
-					'id'           => 'https://github.com/z10n-dev/advanced-divi-forms',
-					'slug'         => 'advanced-divi-forms',
-					'version'      => $matches[1],
-					'url'          => 'https://github.com/z10n-dev/advanced-divi-forms/releases',
-					'package'      => $expected,
-					'requires_php' => '8.2',
-				);
-			}
+	$zip      = false;
+	$signed   = false;
+	foreach ( is_array( $assets ) ? $assets : array() as $asset ) {
+		if ( ! is_array( $asset ) ) {
+			continue;
+		}
+		$name = $asset['name'] ?? '';
+		$url  = $asset['browser_download_url'] ?? '';
+		if ( 'advanced-divi-forms.zip' === $name && $expected === $url ) {
+			$zip = true;
+		}
+		if ( 'advanced-divi-forms.zip.sig' === $name && $expected . '.sig' === $url ) {
+			$signed = true;
 		}
 	}
-	return new WP_Error( 'adf_missing_release_zip', __( 'The release is missing its expected plugin ZIP. No package will be offered.', 'advanced-divi-forms' ) );
+	if ( ! $zip ) {
+		return new WP_Error( 'adf_missing_release_zip', __( 'The release is missing its expected plugin ZIP. No package will be offered.', 'advanced-divi-forms' ) );
+	}
+	if ( ! $signed ) {
+		return new WP_Error( 'adf_missing_release_signature', __( 'The release is missing its matching ZIP signature. No package will be offered.', 'advanced-divi-forms' ) );
+	}
+	return array(
+		'id'           => 'https://github.com/z10n-dev/advanced-divi-forms',
+		'slug'         => 'advanced-divi-forms',
+		'version'      => $matches[1],
+		'url'          => 'https://github.com/z10n-dev/advanced-divi-forms/releases',
+		'package'      => $expected,
+		'requires_php' => '8.2',
+	);
 }
 
 /**

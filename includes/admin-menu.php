@@ -96,8 +96,8 @@ function adf_submission_query( $form_id, $page = 1, $per_page = 20, array $filte
 /**
  * Render accessible pagination, preserving the current form.
  *
- * @param WP_Query $query Result set.
- * @param array    $args  Current navigation context.
+ * @param WP_Query|int $query Result set or page count.
+ * @param array        $args  Current navigation context.
  * @return void
  */
 function adf_render_pagination( $query, array $args = array() ) {
@@ -106,7 +106,7 @@ function adf_render_pagination( $query, array $args = array() ) {
 			'base'    => add_query_arg( 'adf_paged', '%#%', adf_forms_url( $args ) ),
 			'format'  => '',
 			'current' => max( 1, isset( $args['adf_paged'] ) ? (int) $args['adf_paged'] : adf_admin_query_id( 'adf_paged' ) ),
-			'total'   => $query->max_num_pages,
+			'total'   => is_int( $query ) ? $query : $query->max_num_pages,
 		)
 	);
 	if ( $links ) {
@@ -174,35 +174,88 @@ function adf_resolve_forms_route() {
 }
 
 /**
- * Render the paginated form directory.
+ * Partition the ordered ID index before pagination. Never send an unbounded
+ * exclusion list to MySQL. Runtime-only modules can come from shared layouts.
  *
- * @return void
+ * @return array Current and archived form IDs.
  */
-function adf_render_forms_overview() {
-	adf_require_admin();
-	$query = new WP_Query(
+function adf_form_directory_ids() {
+	$ids      = get_posts(
 		array(
 			'post_type'      => 'adf_form',
 			'post_status'    => 'private',
-			'posts_per_page' => 20,
-			'paged'          => max( 1, adf_admin_query_id( 'adf_paged' ) ),
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
 			'orderby'        => array(
 				'title' => 'ASC',
 				'ID'    => 'ASC',
 			),
 		)
 	);
+	$archived = array();
+	$sources  = array();
+	foreach ( array_chunk( $ids, 200 ) as $batch ) {
+		update_meta_cache( 'post', $batch );
+		foreach ( $batch as $id ) {
+			$page_id = (int) get_post_meta( $id, '_adf_page_id', true );
+			$uuid    = get_post_meta( $id, '_adf_divi_uuid', true );
+			if ( ! $page_id || ! $uuid ) {
+				continue;
+			}
+			if ( ! isset( $sources[ $page_id ] ) ) {
+				$page                = get_post( $page_id );
+				$sources[ $page_id ] = ! $page || 'trash' === $page->post_status ? false : array_column( adf_extract_divi_forms( $page->post_content ), 'uuid' );
+			}
+			$uuids = $sources[ $page_id ];
+			if ( false === $uuids || ( get_post_meta( $id, '_adf_divi_source_format', true ) && ! in_array( $uuid, $uuids, true ) ) ) {
+				$archived[] = $id;
+			}
+		}
+	}
+	return array( array_diff( $ids, $archived ), $archived );
+}
+
+/**
+ * Render the paginated form directory.
+ *
+ * @return void
+ */
+function adf_render_forms_overview() {
+	adf_require_admin();
+	$archive                   = 1 === adf_admin_query_id( 'adf_archive' );
+	list( $current, $removed ) = adf_form_directory_ids();
+	$ids                       = $archive ? $removed : $current;
+	$page                      = max( 1, adf_admin_query_id( 'adf_paged' ) );
+	$pages                     = (int) ceil( count( $ids ) / 20 );
+	$visible                   = $page <= $pages ? array_slice( $ids, ( $page - 1 ) * 20, 20 ) : array();
+	$forms                     = $visible ? get_posts(
+		array(
+			'post_type'      => 'adf_form',
+			'post_status'    => 'private',
+			'post__in'       => $visible,
+			'orderby'        => 'post__in',
+			'posts_per_page' => 20,
+		)
+	) : array();
 	?>
 	<div class="wrap">
 		<h1><?php esc_html_e( 'All Forms', 'advanced-divi-forms' ); ?></h1>
-		<p><?php esc_html_e( 'Divi 5 forms are registered when their source page is saved or rendered. Discover existing forms below. Saving answers must be explicitly enabled in each form’s Email settings.', 'advanced-divi-forms' ); ?></p>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-			<input type="hidden" name="action" value="adf_discover_forms">
-			<input type="hidden" name="scan_page" value="<?php echo esc_attr( max( 1, adf_admin_query_id( 'scan_next' ) ) ); ?>">
-			<?php wp_nonce_field( 'adf_discover_forms' ); ?>
-			<?php submit_button( adf_admin_query_id( 'scan_next' ) ? __( 'Continue discovery', 'advanced-divi-forms' ) : __( 'Discover existing forms', 'advanced-divi-forms' ), 'secondary' ); ?>
-		</form>
-		<?php adf_render_discovery_report(); ?>
+		<p>
+			<a href="<?php echo esc_url( adf_forms_url() ); ?>" aria-current="<?php echo $archive ? 'false' : 'page'; ?>"><?php esc_html_e( 'Current forms', 'advanced-divi-forms' ); ?></a> |
+			<a href="<?php echo esc_url( adf_forms_url( array( 'adf_archive' => 1 ) ) ); ?>" aria-current="<?php echo $archive ? 'page' : 'false'; ?>"><?php esc_html_e( 'Archive', 'advanced-divi-forms' ); ?> (<?php echo esc_html( number_format_i18n( count( $removed ) ) ); ?>)</a>
+		</p>
+		<?php if ( $archive ) : ?>
+			<p><?php esc_html_e( 'These forms were removed from their source pages or the pages were deleted. You can still view saved submissions here.', 'advanced-divi-forms' ); ?></p>
+		<?php else : ?>
+			<p><?php esc_html_e( 'Divi 5 forms are registered when their source page is saved or rendered. Discover existing forms below. Saving answers must be explicitly enabled in each form’s Email settings.', 'advanced-divi-forms' ); ?></p>
+			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+				<input type="hidden" name="action" value="adf_discover_forms">
+				<input type="hidden" name="scan_page" value="<?php echo esc_attr( max( 1, adf_admin_query_id( 'scan_next' ) ) ); ?>">
+				<?php wp_nonce_field( 'adf_discover_forms' ); ?>
+				<?php submit_button( adf_admin_query_id( 'scan_next' ) ? __( 'Continue discovery', 'advanced-divi-forms' ) : __( 'Discover existing forms', 'advanced-divi-forms' ), 'secondary' ); ?>
+			</form>
+				<?php adf_render_discovery_report(); ?>
+		<?php endif; ?>
 		<table class="widefat striped">
 			<thead><tr>
 				<th scope="col"><?php esc_html_e( 'Form', 'advanced-divi-forms' ); ?></th>
@@ -211,10 +264,10 @@ function adf_render_forms_overview() {
 				<th scope="col"><?php esc_html_e( 'Last Submission', 'advanced-divi-forms' ); ?></th>
 			</tr></thead>
 			<tbody>
-			<?php if ( ! $query->posts ) : ?>
-				<tr><td colspan="4"><?php esc_html_e( 'No forms have been registered yet.', 'advanced-divi-forms' ); ?></td></tr>
+			<?php if ( ! $forms ) : ?>
+				<tr><td colspan="4"><?php echo $archive ? esc_html__( 'The archive is empty.', 'advanced-divi-forms' ) : esc_html__( 'No forms have been registered yet.', 'advanced-divi-forms' ); ?></td></tr>
 			<?php endif; ?>
-			<?php foreach ( $query->posts as $form ) : ?>
+			<?php foreach ( $forms as $form ) : ?>
 				<?php
 				$submissions = adf_submission_query( $form->ID, 1, 1 );
 				$page_id     = (int) get_post_meta( $form->ID, '_adf_page_id', true );
@@ -237,7 +290,7 @@ function adf_render_forms_overview() {
 			<?php endforeach; ?>
 			</tbody>
 		</table>
-		<?php adf_render_pagination( $query ); ?>
+		<?php adf_render_pagination( $pages, $archive ? array( 'adf_archive' => 1 ) : array() ); ?>
 	</div>
 	<?php
 }
