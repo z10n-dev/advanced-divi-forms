@@ -3,13 +3,14 @@
  * Plugin Name: Advanced Divi Forms
  * Plugin URI: https://github.com/z10n-dev/advanced-divi-forms
  * Description: Custom enhancements for Divi contact forms.
- * Version: 0.13.0
+ * Version: 0.14.0
  * Requires at least: 6.2
  * Requires PHP: 8.2
  * Author: z10n-dev
  * License: GPL-2.0-or-later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: advanced-divi-forms
+ * Domain Path: /languages
  * Update URI: https://github.com/z10n-dev/advanced-divi-forms
  *
  * @package AdvancedDiviForms
@@ -20,28 +21,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 define( 'ADF_PLUGIN_FILE', __FILE__ );
-define( 'ADF_PLUGIN_VERSION', '0.13.0' );
+define( 'ADF_PLUGIN_VERSION', '0.14.0' );
 
 /**
- * Load the bundled translations.
- *
- * Language packs installed in `WP_LANG_DIR/plugins` are loaded by WordPress on
- * its own; this call adds the `.mo` files shipped in the plugin's `languages`
- * directory. Hooked to `init` because WordPress 6.7+ warns about translation
- * loading that happens too early.
+ * Register the bundled fallback for older WordPress versions and network plugins.
+ * Core resolves language packs first and loads translations only when requested.
  *
  * @return void
  */
 function adf_load_textdomain() {
-	load_plugin_textdomain(
-		'advanced-divi-forms',
-		false,
-		dirname( plugin_basename( ADF_PLUGIN_FILE ) ) . '/languages'
-	);
+	global $wp_textdomain_registry;
+	$wp_textdomain_registry->set_custom_path( 'advanced-divi-forms', __DIR__ . '/languages' );
 }
 add_action( 'init', 'adf_load_textdomain' );
 
 require_once __DIR__ . '/includes/github-updater.php';
+require_once __DIR__ . '/includes/signed-updates.php';
 require_once __DIR__ . '/includes/form-data.php';
 require_once __DIR__ . '/includes/divi-support.php';
 require_once __DIR__ . '/includes/submission-capabilities.php';

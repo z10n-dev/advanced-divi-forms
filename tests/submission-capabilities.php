@@ -47,6 +47,10 @@ try {
 	adf_caps_expect( 1 === adf_apply_submission_action( $form, array( $id ), 'mark_read' ), 'Granted manage access must allow status changes.' );
 	adf_caps_expect( ! current_user_can( 'manage_options' ) && ! current_user_can( 'unfiltered_html' ), 'Capability tests must not accidentally promote the test user.' );
 
+	ob_start();
+	adf_render_privacy_review( $form );
+	adf_caps_expect( '' === ob_get_clean(), 'Submission privileges must not reveal privacy settings.' );
+
 	$template = wp_insert_post( array( 'post_type' => 'adf_mail_template', 'post_status' => 'publish', 'post_title' => 'Caps template' ) );
 	$created_posts[] = $template;
 	$_POST['adf_template_nonce'] = wp_create_nonce( 'adf_save_template' );

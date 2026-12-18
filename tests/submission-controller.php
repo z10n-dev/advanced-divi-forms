@@ -17,6 +17,7 @@ function adf_controller_call( array $post, $method = 'POST', $export = false ) {
 	$_REQUEST = $_POST;
 	$_SERVER['REQUEST_METHOD'] = $method;
 	try {
+		if ( 'review' === $export ) { do_action( 'admin_post_adf_set_privacy_review' ); return 'returned'; }
 		if ( 'detail' === $export ) { adf_update_submission(); } elseif ( $export ) { adf_export_submissions(); } else { adf_manage_submissions(); }
 		return 'returned';
 	} catch ( ADF_Controller_Die $error ) {
@@ -77,6 +78,18 @@ try {
 	adf_controller_expect( 405 === adf_controller_call( $detail, 'GET', 'detail' ), 'Detail actions must reject non-POST requests.' );
 	$location = adf_controller_call( $detail, 'POST', 'detail' );
 	adf_controller_expect( str_contains( $location, 'adf_search=Untouched' ) && str_contains( $location, 'adf_order=oldest' ) && str_contains( $location, 'adf_paged=2' ), 'Detail actions must preserve the validated list context.' );
+	$review = array( 'form_id' => (string) $form, 'manual_review' => '1', '_wpnonce' => wp_create_nonce( 'adf_privacy_review_' . $form ) );
+	adf_controller_expect( 405 === adf_controller_call( $review, 'GET', 'review' ), 'Policy changes require POST.' );
+	adf_controller_expect( 403 === adf_controller_call( array_merge( $review, array( '_wpnonce' => 'wrong' ) ), 'POST', 'review' ), 'A scoped nonce is required.' );
+	adf_controller_expect( 404 === adf_controller_call( array( 'form_id' => (string) $id, '_wpnonce' => wp_create_nonce( 'adf_privacy_review_' . $id ), 'manual_review' => '1' ), 'POST', 'review' ), 'An answer is not a form.' );
+	$location = adf_controller_call( $review, 'POST', 'review' );
+	adf_controller_expect( str_contains( $location, 'form_id=' . $form ) && '1' === get_post_meta( $form, '_adf_manual_privacy_review', true ), 'Administrators can enable manual review.' );
+	$bad = $review;
+	unset( $bad['manual_review'] );
+	adf_controller_expect( 400 === adf_controller_call( $bad, 'POST', 'review' ) && '1' === get_post_meta( $form, '_adf_manual_privacy_review', true ), 'Incomplete requests cannot disable review.' );
+	$review['manual_review'] = '0';
+	adf_controller_call( $review, 'POST', 'review' );
+	adf_controller_expect( '0' === get_post_meta( $form, '_adf_manual_privacy_review', true ), 'Explicitly switching back must work.' );
 	$trash_post = array( 'submission_id' => (string) $id, '_wpnonce' => wp_create_nonce( 'adf_submission_' . $id ), 'adf_trash' => '1', 'return_page' => '2', 'adf_search' => 'Untouched' );
 	$location = adf_controller_call( $trash_post, 'POST', 'detail' );
 	adf_controller_expect( 'trash' === get_post_status( $id ) && str_contains( $location, 'adf_search=Untouched' ), 'The normal detail action must move an answer into recoverable Trash and preserve context.' );
@@ -94,6 +107,7 @@ try {
 	adf_controller_expect( null === get_post( $id ), 'A valid confirmed detail request must permanently remove the trashed answer.' );
 	wp_set_current_user( 0 );
 	adf_controller_expect( 403 === adf_controller_call( $post ), 'Anonymous callers must not reach the action handler.' );
+	adf_controller_expect( 403 === adf_controller_call( $review, 'POST', 'review' ), 'Anonymous callers cannot change policy.' );
 	WP_CLI::success( 'Submission POST controller tests passed.' );
 } finally {
 	wp_set_current_user( $admins[0]->ID );

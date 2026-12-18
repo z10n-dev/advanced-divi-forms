@@ -43,6 +43,11 @@ try {
 	update_post_meta( $confirmation, '_adf_html', '<p>Your message has arrived.</p>{{form.summary}}' );
 	$metadata = adf_divi_block_metadata( array( 'name' => 'divi/contact-form', 'attributes' => array() ) );
 	adf_divi_expect( isset( $metadata['attributes']['adf']['settings']['advanced']['notificationTemplate'] ), 'PHP must register the persisted settings schema.' );
+	$settings = $metadata['attributes']['adf']['settings']['advanced'];
+	$notify = $settings['notificationTemplate']['item'];
+	$confirm = $settings['confirmationTemplate']['item'];
+	adf_divi_expect( 'Use Divi email' === $notify['component']['props']['options']->{'0'}['label'] && 'No confirmation' === $confirm['component']['props']['options']->{'0'}['label'], 'The two default choices must distinguish Divi delivery from no confirmation.' );
+	adf_divi_expect( str_contains( $notify['label'], 'Divi recipients' ) && str_contains( $confirm['label'], 'visitor' ), 'Both mail controls must name the destination.' );
 	$other_metadata = array( 'name' => 'core/paragraph' );
 	adf_divi_expect( $other_metadata === adf_divi_block_metadata( $other_metadata ), 'Other modules must remain unchanged.' );
 	wp_register_script( 'divi-module-library', 'https://example.org/divi.js', array() );

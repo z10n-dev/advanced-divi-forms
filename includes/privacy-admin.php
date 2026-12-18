@@ -12,6 +12,70 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 add_action( 'admin_menu', 'adf_register_privacy_menu' );
 add_action( 'admin_post_adf_save_privacy', 'adf_save_privacy_request' );
+add_action( 'admin_post_adf_set_privacy_review', 'adf_set_privacy_review' );
+
+/**
+ * Save an explicit per-form privacy decision, never treating missing input as off.
+ *
+ * @return void
+ */
+function adf_set_privacy_review() {
+	if ( ! adf_can_manage_plugin_settings() ) {
+		wp_die( esc_html__( 'Only administrators can change privacy settings.', 'advanced-divi-forms' ), '', array( 'response' => 403 ) );
+	}
+	if ( ! isset( $_SERVER['REQUEST_METHOD'] ) || 'POST' !== $_SERVER['REQUEST_METHOD'] ) {
+		wp_die( esc_html__( 'Use a POST request to save privacy settings.', 'advanced-divi-forms' ), '', array( 'response' => 405 ) );
+	}
+	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- The validated ID scopes the nonce below.
+	$id = isset( $_POST['form_id'] ) && is_string( $_POST['form_id'] ) ? filter_var( wp_unslash( $_POST['form_id'] ), FILTER_VALIDATE_INT ) : 0;
+	check_admin_referer( 'adf_privacy_review_' . $id );
+	$form = $id > 0 ? get_post( $id ) : null;
+	if ( ! $form || 'adf_form' !== $form->post_type || 'private' !== $form->post_status ) {
+		wp_die( esc_html__( 'The form does not exist.', 'advanced-divi-forms' ), '', array( 'response' => 404 ) );
+	}
+	if ( ! isset( $_POST['manual_review'] ) || ! in_array( $_POST['manual_review'], array( '0', '1' ), true ) ) {
+		wp_die( esc_html__( 'Choose how to handle privacy requests.', 'advanced-divi-forms' ), '', array( 'response' => 400 ) );
+	}
+	$value = '1' === $_POST['manual_review'] ? '1' : '0';
+	update_post_meta( $id, '_adf_manual_privacy_review', $value );
+	if ( get_post_meta( $id, '_adf_manual_privacy_review', true ) !== $value ) {
+		wp_die( esc_html__( 'Could not save the privacy setting.', 'advanced-divi-forms' ), '', array( 'response' => 500 ) );
+	}
+	wp_safe_redirect( adf_forms_url( array( 'form_id' => $id ) ) . '#adf-review' );
+	exit;
+}
+
+/**
+ * Show the current mode even while the controls are collapsed.
+ *
+ * @param int $id Registered form ID.
+ * @return void
+ */
+function adf_render_privacy_review( $id ) {
+	if ( ! adf_can_manage_plugin_settings() ) {
+		return;
+	}
+	$manual = '1' === get_post_meta( $id, '_adf_manual_privacy_review', true );
+	$review = __( 'Manual review', 'advanced-divi-forms' );
+	$match  = __( 'Exact email match', 'advanced-divi-forms' );
+	?>
+	<details id="adf-review">
+		<summary><?php esc_html_e( 'Privacy requests for this form', 'advanced-divi-forms' ); ?>: <strong><?php echo esc_html( $manual ? $review : $match ); ?></strong></summary>
+		<p id="adf-review-help"><?php esc_html_e( 'A matching email address does not prove who submitted the form. Manual review withholds all matching answers from WordPress privacy exports and erasures, including existing answers and Trash. Check identity separately. This does not affect Excel exports or automatic retention.', 'advanced-divi-forms' ); ?></p>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="adf_set_privacy_review">
+			<input type="hidden" name="form_id" value="<?php echo esc_attr( $id ); ?>">
+			<?php wp_nonce_field( 'adf_privacy_review_' . $id ); ?>
+			<label for="adf-review-mode"><?php esc_html_e( 'Processing mode', 'advanced-divi-forms' ); ?></label>
+			<select id="adf-review-mode" name="manual_review" aria-describedby="adf-review-help">
+				<option value="0" <?php selected( ! $manual ); ?>><?php echo esc_html( $match ); ?></option>
+				<option value="1" <?php selected( $manual ); ?>><?php echo esc_html( $review ); ?></option>
+			</select>
+			<button type="submit" class="button"><?php esc_html_e( 'Save mode', 'advanced-divi-forms' ); ?></button>
+		</form>
+	</details>
+	<?php
+}
 
 /**
  * Add the settings page beneath Forms.
@@ -121,7 +185,7 @@ function adf_render_privacy_settings() {
 			<?php submit_button( __( 'Save privacy settings', 'advanced-divi-forms' ) ); ?>
 		</form>
 		<h2><?php esc_html_e( 'WordPress privacy tools', 'advanced-divi-forms' ); ?></h2>
-		<p><?php esc_html_e( 'Export and erase requests for stored answers are handled under Tools → Export Personal Data and Tools → Erase Personal Data. Only records with the exactly verified email address are returned or erased; older ambiguous records are reported for manual review instead of being guessed.', 'advanced-divi-forms' ); ?></p>
+		<p><?php esc_html_e( 'Use Tools → Export Personal Data or Tools → Erase Personal Data. An exact email match does not establish identity. For sensitive forms, open the submissions list and choose Privacy requests for this form → Manual review.', 'advanced-divi-forms' ); ?></p>
 	</div>
 	<?php
 }

@@ -63,6 +63,10 @@ wp_test eval-file "$(dirname "$(realpath "$0")")/../tests/mail-summary.php"
 wp_test eval-file "$(dirname "$(realpath "$0")")/../tests/template-preview.php"
 wp_test eval-file "$(dirname "$(realpath "$0")")/../tests/template-preview-controller.php"
 wp_test eval-file "$(dirname "$(realpath "$0")")/../tests/github-update-integration.php"
+signed_result=$(wp_test eval-file "$(dirname "$(realpath "$0")")/../tests/signed-updates.php" 2>&1) || { printf '%s\n' "$signed_result"; exit 1; }
+printf '%s\n' "$signed_result"
+[[ "$signed_result" == *'Success: Signed updates:'* ]]
+if [[ "$signed_result" =~ (Fatal\ error|Uncaught|critical\ error) ]]; then exit 1; fi
 wp_test eval-file "$(dirname "$(realpath "$0")")/../tests/submission-actions.php"
 wp_test eval-file "$(dirname "$(realpath "$0")")/../tests/submission-controller.php"
 wp_test eval-file "$(dirname "$(realpath "$0")")/../tests/submission-page.php"
@@ -72,6 +76,10 @@ wp_test --exec='define("EMPTY_TRASH_DAYS",0);' eval-file "$(dirname "$(realpath 
 wp_test eval-file "$(dirname "$(realpath "$0")")/../tests/submission-export.php"
 wp_test eval-file "$(dirname "$(realpath "$0")")/../tests/submission-labels.php"
 wp_test eval-file "$(dirname "$(realpath "$0")")/../tests/submission-privacy.php"
+privacy_result=$(wp_test eval-file "$(dirname "$(realpath "$0")")/../tests/privacy-pagination.php" 2>&1) || { printf '%s\n' "$privacy_result"; exit 1; }
+printf '%s\n' "$privacy_result"
+[[ "$privacy_result" == *'Success: Privacy pagination'* ]]
+if [[ "$privacy_result" =~ (Fatal\ error|Uncaught|critical\ error) ]]; then exit 1; fi
 wp_test eval-file "$(dirname "$(realpath "$0")")/../tests/submission-capabilities.php"
 wp_test eval-file "$(dirname "$(realpath "$0")")/../tests/divi-support.php"
 wp_test eval-file "$(dirname "$(realpath "$0")")/../tests/submission-volume.php"

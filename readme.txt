@@ -4,11 +4,11 @@ Tags: divi, contact form, email template, submissions, excel
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 8.2
-Stable tag: 1.0.0
+Stable tag: 0.14.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Administration, opt-in submission capture and HTML email templates for Divi 5 contact forms.
+Manage your Divi 5 contact forms, save responses when you choose, and customize the emails sent to your team and visitors.
 
 == Description ==
 
@@ -59,6 +59,10 @@ Yes. This plugin is an extension for the commercial Divi theme. It has no effect
 
 No. "Save Submissions" is off for every form and has to be enabled deliberately. Answer retention is a separate opt-in that needs the enable checkbox and an explicit period of 1 to 3650 days before anything is deleted automatically.
 
+= Does an email match prove who submitted an answer? =
+
+No. For sensitive forms, open the form’s submissions, expand "Privacy requests for this form", select "Manual review" and save. Matching answers are withheld from WordPress privacy exports and erasures until handled separately. Check identity independently. Excel exports and scheduled retention are unaffected. The default is exact email matching.
+
 = Do you collect visitor IP addresses or user agents? =
 
 No. Only the validated form fields Divi submits are stored, as plain text.
@@ -66,6 +70,8 @@ No. Only the validated form fields Divi submits are stored, as plain text.
 = How do updates work? =
 
 WordPress's native update check reads this plugin's public GitHub releases and caches a valid release for six hours; failed checks are cached briefly. **Forms → Updates** offers a nonce-protected POST that bypasses that cache for a guaranteed fresh check. It never installs an update and never changes automatic-update choices.
+
+While this version is active, the updater checks the Ed25519 signature of the exact ZIP and release tag before installation. Missing or invalid signatures block the update. PHP Sodium support is required. This does not verify first installs, manual uploads or updates performed by older unsigned versions.
 
 = What happens to my data if I delete the plugin? =
 
@@ -85,8 +91,8 @@ The plugin gives you the tools — opt-in storage, retention, export, erasure an
 
 == Changelog ==
 
-= 1.0.0 =
-* First stable release, based on the 0.13.0 line.
+= 0.14.0 =
+* Removed forms now appear in the archive. Email settings show who receives each message.
 * Added the full GPL-2.0 license text as `LICENSE` and in the release ZIP.
 * Added this WordPress.org-format `readme.txt`.
 * No data migration and no settings changes: existing forms, answers and templates keep working unchanged.
@@ -107,5 +113,5 @@ Earlier releases are documented in `CHANGELOG.md` in the repository.
 
 == Upgrade Notice ==
 
-= 1.0.0 =
-First stable release. No data migration, no settings changes; existing answers and templates stay untouched.
+= 0.14.0 =
+No data migration is needed. Existing answers and templates stay untouched.

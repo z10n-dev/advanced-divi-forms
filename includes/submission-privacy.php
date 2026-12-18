@@ -32,7 +32,7 @@ function adf_register_privacy_exporter( $exporters ) {
 }
 
 /**
- * Register the eraser for the same exact identity rule as the exporter.
+ * Register the eraser for the same exact address rule as the exporter.
  *
  * @param array $erasers Existing erasers.
  * @return array
@@ -46,7 +46,7 @@ function adf_register_privacy_eraser( $erasers ) {
 }
 
 /**
- * Resolve one submission's verified address, never guessing an ambiguous row.
+ * Resolve one submission's matching address, never guessing an ambiguous row.
  *
  * New receipts store the address already validated for the Divi email field.
  * Legacy receipts only count when exactly one email-like field carries exactly
@@ -64,170 +64,210 @@ function adf_submission_privacy_email( $submission_id ) {
 }
 
 /**
- * Collect exactly matched submissions plus legacy ambiguity for transparency.
+ * Fetch one page of candidates, including receipts without an address snapshot.
+ * Exports use a stable ID order. Erasure resumes after the last examined ID:
+ * deleting rows shifts offsets, and failed deletions must not stall the scan.
  *
- * @param string $email Normalised request address.
- * @return array ids, unresolved legacy rows, whether the scan was bounded.
+ * @param string $email  Requested address.
+ * @param int    $page   One-based page number.
+ * @param bool   $erase  Whether the caller removes matches.
+ * @return array|WP_Error
  */
-function adf_privacy_find_submissions( $email ) {
-	$email = strtolower( sanitize_email( $email ) );
-	if ( ! is_email( $email ) ) {
-		return array(
-			'ids'        => array(),
-			'unresolved' => 0,
-			'truncated'  => false,
-		);
+function adf_privacy_find_submissions( $email, $page = 1, $erase = false ) {
+	global $wpdb;
+	$email = strtolower( trim( $email ) );
+	$page  = (int) $page;
+	$error = new WP_Error( 'adf_privacy_scan', __( 'The privacy scan was interrupted. Restart the request from the first page.', 'advanced-divi-forms' ) );
+	if ( ! is_email( $email ) || $page < 1 ) {
+		return $error;
 	}
-	$matched    = get_posts(
-		array(
-			'post_type'      => 'adf_submission',
-			'post_status'    => array( 'private', 'trash' ),
-			'posts_per_page' => 1000, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Exact identity lookup, bounded by a small site-wide match set.
-			'fields'         => 'ids',
-			'no_found_rows'  => true,
-			'meta_key'       => '_adf_email', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Exact privacy identity lookup.
-			'meta_value'     => $email, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Exact privacy identity lookup.
+
+	$limit  = 100;
+	$after  = 0;
+	$offset = $erase ? 0 : ( $page - 1 ) * $limit;
+	$key    = 'adf_erase_' . wp_hash( get_current_user_id() . ':' . $email );
+	if ( $erase && $page > 1 ) {
+		$cursor = get_transient( $key );
+		if ( ! is_array( $cursor ) || ( $cursor['page'] ?? null ) !== $page || empty( $cursor['after'] ) ) {
+			return $error;
+		}
+		$after = (int) $cursor['after'];
+	}
+
+	// One extra ID distinguishes an exact page boundary from a pending page.
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Live keyset scan over changing privacy records.
+	$ids = $wpdb->get_col(
+		$wpdb->prepare(
+			"SELECT DISTINCT p.ID FROM {$wpdb->posts} p
+			LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_adf_email'
+			WHERE p.post_type = 'adf_submission' AND p.post_status IN ('private', 'trash')
+			AND p.ID > %d AND (m.post_id IS NULL OR m.meta_value = %s)
+			ORDER BY p.ID ASC LIMIT %d OFFSET %d",
+			$after,
+			$email,
+			$limit + 1,
+			$offset
 		)
 	);
+	if ( $wpdb->last_error ) {
+		return $error;
+	}
+	$more = count( $ids ) > $limit;
+	if ( $more ) {
+		array_pop( $ids );
+	}
+	$matched    = array();
+	$manual     = 0;
 	$unresolved = 0;
-	$scanned    = 0;
-	$page       = 1;
-	do {
-		$legacy = get_posts(
-			array(
-				'post_type'      => 'adf_submission',
-				'post_status'    => array( 'private', 'trash' ),
-				'posts_per_page' => 200, // phpcs:ignore WordPress.WP.PostsPerPage.posts_per_page_posts_per_page -- Bounded legacy scan batch.
-				'paged'          => $page,
-				'fields'         => 'ids',
-				'no_found_rows'  => true,
-				'orderby'        => 'ID',
-				'order'          => 'ASC',
-				'meta_query'     => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Bounded legacy fallback scan.
-					array(
-						'key'     => '_adf_email',
-						'compare' => 'NOT EXISTS',
-					),
-				),
-			)
-		);
-		foreach ( $legacy as $id ) {
-			$resolved = adf_submission_privacy_email( $id );
-			if ( $resolved === $email ) {
-				$matched[] = $id;
-			} elseif ( '' === $resolved ) {
-				$has_candidate = false;
-				foreach ( (array) get_post_meta( $id, '_adf_fields', true ) as $key => $value ) {
-					if ( preg_match( '/(^|[_-])e-?mail([_-]|$)/i', (string) $key ) && is_scalar( $value ) && is_email( trim( (string) $value ) ) ) {
-						$has_candidate = true;
-						break;
-					}
-				}
-				if ( $has_candidate ) {
+	if ( $ids ) {
+		update_meta_cache( 'post', $ids );
+	}
+	foreach ( $ids as $id ) {
+		$resolved = adf_submission_privacy_email( $id );
+		if ( $resolved === $email ) {
+			$form_id = wp_get_post_parent_id( $id );
+			if ( ! $form_id || '1' === get_post_meta( $form_id, '_adf_manual_privacy_review', true ) ) {
+				++$manual;
+				continue;
+			}
+			$matched[] = (int) $id;
+		} elseif ( '' === $resolved ) {
+			foreach ( (array) get_post_meta( $id, '_adf_fields', true ) as $key_name => $value ) {
+				if ( preg_match( '/(^|[_-])e-?mail([_-]|$)/i', (string) $key_name ) && is_scalar( $value ) && is_email( trim( (string) $value ) ) ) {
 					++$unresolved;
+					break;
 				}
 			}
-			++$scanned;
 		}
-		$batch_size = count( $legacy );
-		++$page;
-	} while ( 200 === $batch_size && $scanned < 5000 );
+	}
 	return array(
-		'ids'        => array_values( array_unique( array_map( 'intval', $matched ) ) ),
+		'ids'        => $matched,
 		'unresolved' => $unresolved,
-		'truncated'  => $scanned >= 5000,
+		'manual'     => $manual,
+		'more'       => $more,
+		'after'      => (int) end( $ids ),
+		'key'        => $key,
 	);
 }
 
 /**
- * Export only records with an exactly verified address.
+ * Export only records with an exact address match.
  *
  * @param string $email Requested address.
- * @param int    $page  Page number (results are returned in one page).
- * @return array
+ * @param int    $page  One-based page number.
+ * @return array|WP_Error
  */
 function adf_privacy_export_submissions( $email, $page = 1 ) {
-	$found = adf_privacy_find_submissions( $email );
-	$data  = array();
-	if ( 1 === (int) $page ) {
-		foreach ( $found['ids'] as $id ) {
-			$post = get_post( $id );
-			if ( ! $post || 'adf_submission' !== $post->post_type ) {
-				continue;
-			}
-			$labels = adf_get_submission_labels( $id );
-			$items  = array(
+	$found = adf_privacy_find_submissions( $email, $page );
+	if ( is_wp_error( $found ) ) {
+		return $found;
+	}
+	$data = array();
+	foreach ( $found['ids'] as $id ) {
+		$post = get_post( $id );
+		if ( ! $post || 'adf_submission' !== $post->post_type ) {
+			continue;
+		}
+		$labels = adf_get_submission_labels( $id );
+		$items  = array(
+			array(
+				'name'  => __( 'Received', 'advanced-divi-forms' ),
+				'value' => get_the_date( 'Y-m-d H:i:s', $id ),
+			),
+		);
+		foreach ( (array) get_post_meta( $id, '_adf_fields', true ) as $key => $value ) {
+			$items[] = array(
+				'name'  => $labels[ $key ] ?? (string) $key,
+				'value' => adf_field_text( $value ),
+			);
+		}
+		$data[] = array(
+			'group_id'    => 'advanced-divi-forms',
+			'group_label' => __( 'Advanced Divi Forms submissions', 'advanced-divi-forms' ),
+			'item_id'     => 'adf-submission-' . $id,
+			'data'        => $items,
+		);
+	}
+	if ( $found['unresolved'] ) {
+		$data[] = array(
+			'group_id'    => 'advanced-divi-forms',
+			'group_label' => __( 'Advanced Divi Forms submissions', 'advanced-divi-forms' ),
+			'item_id'     => 'adf-submission-notice',
+			'data'        => array(
 				array(
-					'name'  => __( 'Received', 'advanced-divi-forms' ),
-					'value' => get_the_date( 'Y-m-d H:i:s', $id ),
+					'name'  => __( 'Note', 'advanced-divi-forms' ),
+					'value' => __( 'Some older submissions could not be matched to a single email address and are not included. Ask the site administrator to review them manually.', 'advanced-divi-forms' ),
 				),
-			);
-			foreach ( (array) get_post_meta( $id, '_adf_fields', true ) as $key => $value ) {
-				$items[] = array(
-					'name'  => $labels[ $key ] ?? (string) $key,
-					'value' => adf_field_text( $value ),
-				);
-			}
-			$data[] = array(
-				'group_id'    => 'advanced-divi-forms',
-				'group_label' => __( 'Advanced Divi Forms submissions', 'advanced-divi-forms' ),
-				'item_id'     => 'adf-submission-' . $id,
-				'data'        => $items,
-			);
-		}
-		if ( $found['unresolved'] || $found['truncated'] ) {
-			$data[] = array(
-				'group_id'    => 'advanced-divi-forms',
-				'group_label' => __( 'Advanced Divi Forms submissions', 'advanced-divi-forms' ),
-				'item_id'     => 'adf-submission-notice',
-				'data'        => array(
-					array(
-						'name'  => __( 'Note', 'advanced-divi-forms' ),
-						'value' => __( 'Some older submissions could not be matched to a verified email address and are not included. Ask the site administrator to review them manually.', 'advanced-divi-forms' ),
-					),
+			),
+		);
+	}
+	if ( $found['manual'] ) {
+		$data[] = array(
+			'group_id'    => 'advanced-divi-forms',
+			'group_label' => __( 'Advanced Divi Forms submissions', 'advanced-divi-forms' ),
+			'item_id'     => 'adf-manual-review',
+			'data'        => array(
+				array(
+					'name'  => __( 'Note', 'advanced-divi-forms' ),
+					'value' => __( 'Some answers require a separate identity check. Contact the site administrator for manual review.', 'advanced-divi-forms' ),
 				),
-			);
-		}
+			),
+		);
 	}
 	return array(
 		'data' => $data,
-		'done' => true,
+		'done' => ! $found['more'],
 	);
 }
 
 /**
- * Delete exactly the records verified for this address.
+ * Erase exact matches unless the form requires manual review.
  *
  * @param string $email Requested address.
- * @param int    $page  Page number (all matches are handled at once).
- * @return array
+ * @param int    $page  One-based page number.
+ * @return array|WP_Error
  */
 function adf_privacy_erase_submissions( $email, $page = 1 ) {
-	$found    = adf_privacy_find_submissions( $email );
+	$found = adf_privacy_find_submissions( $email, $page, true );
+	if ( is_wp_error( $found ) ) {
+		return $found;
+	}
 	$removed  = 0;
 	$retained = 0;
-	if ( 1 === (int) $page ) {
-		foreach ( $found['ids'] as $id ) {
-			$post = get_post( $id );
-			if ( $post && 'adf_submission' === $post->post_type && wp_delete_post( $id, true ) ) {
-				++$removed;
-			} else {
-				++$retained;
-			}
+	foreach ( $found['ids'] as $id ) {
+		$post = get_post( $id );
+		if ( $post && 'adf_submission' === $post->post_type && wp_delete_post( $id, true ) ) {
+			++$removed;
+		} else {
+			++$retained;
 		}
 	}
+	if ( $found['more'] ) {
+		$cursor = array(
+			'page'  => (int) $page + 1,
+			'after' => $found['after'],
+		);
+		if ( ! set_transient( $found['key'], $cursor, HOUR_IN_SECONDS ) && get_transient( $found['key'] ) !== $cursor ) {
+			return new WP_Error( 'adf_privacy_scan', __( 'The privacy scan was interrupted. Restart the request from the first page.', 'advanced-divi-forms' ) );
+		}
+	} else {
+		delete_transient( $found['key'] );
+	}
 	$messages = array();
-	if ( $found['unresolved'] || $found['truncated'] ) {
-		$messages[] = __( 'Older submissions without a verified email address were retained for manual review; no record was assigned by guesswork.', 'advanced-divi-forms' );
+	if ( $found['unresolved'] ) {
+		$messages[] = __( 'Older submissions without an unambiguous email match were retained for manual review.', 'advanced-divi-forms' );
+	}
+	if ( $found['manual'] ) {
+		$messages[] = __( 'Answers requiring manual review were retained. Verify the requester’s connection to each submission before acting.', 'advanced-divi-forms' );
 	}
 	if ( $retained ) {
 		$messages[] = __( 'Some matched submissions could not be deleted and must be reviewed manually.', 'advanced-divi-forms' );
 	}
 	return array(
 		'items_removed'  => $removed,
-		'items_retained' => $retained,
+		'items_retained' => $retained + $found['manual'],
 		'messages'       => $messages,
-		'done'           => true,
+		'done'           => ! $found['more'],
 	);
 }
 
@@ -242,7 +282,7 @@ function adf_suggest_privacy_policy_text() {
 	}
 	wp_add_privacy_policy_content(
 		'Advanced Divi Forms',
-		'<p>' . esc_html__( 'When a site administrator enables answer storage for a contact form, the submitted field values are saved privately, together with the available field labels, read status and internal notes. The plugin does not collect IP addresses or browser details. Optional retention permanently deletes stored answers after the configured period; it is off by default. Administrators can export, restore, delete or erase answers, and WordPress privacy export/erasure requests are matched only by an exact verified email address. Older records without a verified address are reviewed manually instead of being guessed.', 'advanced-divi-forms' ) . '</p>'
+		'<p>' . esc_html__( 'When answer storage is enabled, submitted fields, available labels, read status and internal notes are stored privately. The plugin does not collect IP addresses or browser details. Optional automatic deletion is off by default. Privacy requests use exact email matches, not proof of who submitted the form. Ambiguous records and answers from forms set to manual review are excluded from automated privacy exports and erasures.', 'advanced-divi-forms' ) . '</p>'
 	);
 }
 
@@ -347,13 +387,23 @@ function adf_run_retention_cleanup() {
 				),
 			),
 			'no_found_rows'    => true,
-			'suppress_filters' => true,
+			'suppress_filters' => false,
+			'cache_results'    => false, // Never reuse filtered IDs for a deletion batch.
 		)
 	);
 	$removed = 0;
-	foreach ( $ids as $id ) {
-		$post = get_post( $id );
-		if ( $post && 'adf_submission' === $post->post_type && wp_delete_post( $id, true ) ) {
+	// Filters may change the result set. Recheck the policy before deleting.
+	foreach ( array_slice( $ids, 0, 200 ) as $id ) {
+		if ( ! is_numeric( $id ) || (int) $id < 1 ) {
+			continue;
+		}
+		$post = get_post( (int) $id );
+		if ( ! $post || 'adf_submission' !== $post->post_type || ! in_array( $post->post_status, array( 'private', 'trash' ), true )
+			|| ! $post->post_date_gmt || '0000-00-00 00:00:00' === $post->post_date_gmt
+			|| $post->post_date_gmt > $cutoff ) {
+			continue;
+		}
+		if ( wp_delete_post( $post->ID, true ) ) {
 			++$removed;
 		}
 	}

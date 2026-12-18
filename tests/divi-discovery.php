@@ -76,6 +76,53 @@ try {
 	wp_update_post( wp_slash( array( 'ID' => $page, 'post_content' => $converted ) ) );
 	adf_discovery_expect( $form === adf_resolve_divi_form( $page, $uuid, $attrs ) && 1 === adf_submission_query( $form )->found_posts, 'Migration must not create another form or orphan historical answers.' );
 	adf_discovery_expect( 'block' === get_post_meta( $form, '_adf_divi_source_format', true ), 'Migrated forms must lose the legacy marker.' );
+	$visible = static function ( $archive ) use ( $form ) {
+		$before = $_GET;
+		$_GET = $archive ? array( 'adf_archive' => 1 ) : array();
+		ob_start();
+		adf_render_forms_overview();
+		$html = ob_get_clean();
+		$_GET = $before;
+		return str_contains( $html, 'form_id=' . $form . '"' );
+	};
+	adf_discovery_expect( $visible( false ), 'Saved module missing from current forms.' );
+	wp_update_post( array( 'ID' => $page, 'post_content' => 'No contact module' ) );
+	$check_query = static function ( $query ) {
+		if ( 'adf_form' === $query->get( 'post_type' ) ) {
+			adf_discovery_expect( ! $query->get( 'post__not_in' ), 'Form lists must not send archive exclusion lists to MySQL.' );
+		}
+	};
+	add_action( 'pre_get_posts', $check_query );
+	try {
+		adf_discovery_expect( ! $visible( false ), 'Removed module still listed under current forms.' );
+	} finally {
+		remove_action( 'pre_get_posts', $check_query );
+	}
+	adf_discovery_expect( $visible( true ) && 1 === adf_submission_query( $form )->found_posts, 'Removed form must keep its accessible answer history.' );
+	wp_update_post( wp_slash( array( 'ID' => $page, 'post_content' => $converted ) ) );
+	adf_discovery_expect( $visible( false ) && ! $visible( true ), 'Restored module should return with the original ID.' );
+	wp_trash_post( $page );
+	adf_discovery_expect( ! $visible( false ) && $visible( true ), 'Trashed source still active.' );
+	wp_untrash_post( $page );
+	adf_discovery_expect( $visible( false ), 'Restored source missing.' );
+	wp_delete_post( $page, true );
+	adf_discovery_expect( ! $visible( false ) && $visible( true ) && get_post( $answer ), 'Deleted source must only archive the form.' );
+	// Exercise both sides of the page boundary without reintroducing archives.
+	for ( $n = 1; $n <= 21; ++$n ) {
+		$created[] = adf_register_form( wp_generate_uuid4(), sprintf( 'Directory %02d', $n ) );
+	}
+	$before_get = $_GET;
+	try {
+		foreach ( array( 1, 2 ) as $number ) {
+			$_GET = array( 'adf_paged' => $number );
+			ob_start();
+			adf_render_forms_overview();
+			$list = ob_get_clean();
+			adf_discovery_expect( ( 1 === $number ) === str_contains( $list, 'Directory 20' ) && ( 2 === $number ) === str_contains( $list, 'Directory 21' ), 'Current forms must paginate independently of the archive.' );
+		}
+	} finally {
+		$_GET = $before_get;
+	}
 	WP_CLI::success( 'Discovery regressions passed: actual source query, legacy shortcodes, missing UUID diagnostics and non-destructive migration.' );
 } finally {
 	remove_filter( 'wp_redirect', $redirect, -999 );

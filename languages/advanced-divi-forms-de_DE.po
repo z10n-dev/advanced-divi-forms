@@ -1,17 +1,15 @@
-# Copyright (C) 2026 z10n-dev
-# This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Advanced Divi Forms 0.13.0\n"
+"Project-Id-Version: Advanced Divi Forms 0.14.0\n"
 "Report-Msgid-Bugs-To: https://github.com/z10n-dev/advanced-divi-forms/issues\n"
 "Last-Translator: z10n-dev\n"
 "Language-Team: Deutsch\n"
-"Language: de_DE\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "POT-Creation-Date: 2026-11-12T00:00:00+00:00\n"
 "PO-Revision-Date: 2026-11-12T00:00:00+00:00\n"
+"Language: de_DE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: advanced-divi-forms\n"
 
@@ -42,7 +40,7 @@ msgstr "Formulare"
 
 #: includes/admin-menu.php:32
 #: includes/admin-menu.php:33
-#: includes/admin-menu.php:197
+#: includes/admin-menu.php:242
 #: includes/submission-list.php:111
 msgid "All Forms"
 msgstr "Alle Formulare"
@@ -57,6 +55,7 @@ msgstr "Seitennummerierung"
 
 #: includes/admin-menu.php:159
 #: includes/form-data.php:203
+#: includes/privacy-admin.php:34
 #: includes/submission-actions.php:29
 #: includes/submission-export.php:120
 msgid "The form does not exist."
@@ -66,212 +65,184 @@ msgstr "Das Formular existiert nicht."
 msgid "The submission does not exist for this form."
 msgstr "Diese Einsendung existiert für dieses Formular nicht."
 
-#: includes/admin-menu.php:198
+#: includes/admin-menu.php:250
 msgid "Divi 5 forms are registered when their source page is saved or rendered. Discover existing forms below. Saving answers must be explicitly enabled in each form’s Email settings."
 msgstr "Divi-5-Formulare werden registriert, sobald ihre Quellseite gespeichert oder aufgerufen wird. Bereits vorhandene Formulare finden Sie unten über die Suche. Das Speichern von Antworten muss in den E-Mail-Einstellungen jedes Formulars ausdrücklich aktiviert werden."
 
-#: includes/admin-menu.php:203
+#: includes/admin-menu.php:255
 msgid "Continue discovery"
 msgstr "Suche fortsetzen"
 
-#: includes/admin-menu.php:203
+#: includes/admin-menu.php:255
 msgid "Discover existing forms"
 msgstr "Vorhandene Formulare suchen"
 
-#: includes/admin-menu.php:208
-#: includes/admin-menu.php:271
+#: includes/admin-menu.php:261
+#: includes/admin-menu.php:324
 msgid "Form"
 msgstr "Formular"
 
-#: includes/admin-menu.php:209
-#: includes/admin-menu.php:272
+#: includes/admin-menu.php:262
+#: includes/admin-menu.php:325
 msgid "Source Page"
 msgstr "Quellseite"
 
-#: includes/admin-menu.php:210
+#: includes/admin-menu.php:263
 #: includes/submission-list.php:112
 msgid "Submissions"
 msgstr "Einsendungen"
 
-#: includes/admin-menu.php:211
+#: includes/admin-menu.php:264
 msgid "Last Submission"
 msgstr "Letzte Einsendung"
 
-#: includes/admin-menu.php:215
+#: includes/admin-menu.php:268
 msgid "No forms have been registered yet."
 msgstr "Es wurden noch keine Formulare registriert."
 
-#: includes/admin-menu.php:227
+#: includes/admin-menu.php:280
 msgid "Legacy Divi shortcode. Convert the source to Divi 5 before using template selection and answer capture."
 msgstr "Alter Divi-Shortcode. Wandeln Sie die Quelle in Divi 5 um, bevor Sie Vorlagenauswahl und Antwortspeicherung nutzen."
 
-#: includes/admin-menu.php:230
+#: includes/admin-menu.php:283
 msgid "The last submission could not be stored. Check the database before relying on capture."
 msgstr "Die letzte Einsendung konnte nicht gespeichert werden. Prüfen Sie die Datenbank, bevor Sie sich auf die Speicherung verlassen."
 
-#: includes/admin-menu.php:233
+#: includes/admin-menu.php:286
 msgid "Not available"
 msgstr "Nicht verfügbar"
 
-#: includes/admin-menu.php:258
+#: includes/admin-menu.php:311
 msgid "Discovery Results"
 msgstr "Ergebnisse der Suche"
 
-#: includes/admin-menu.php:260
+#: includes/admin-menu.php:313
 msgid "Source posts checked:"
 msgstr "Geprüfte Quellbeiträge:"
 
-#: includes/admin-menu.php:261
+#: includes/admin-menu.php:314
 msgid "Form definitions found:"
 msgstr "Gefundene Formulardefinitionen:"
 
-#: includes/admin-menu.php:262
+#: includes/admin-menu.php:315
 msgid "Forms with stable IDs indexed:"
 msgstr "Formulare mit stabiler ID indexiert:"
 
-#: includes/admin-menu.php:264
+#: includes/admin-menu.php:317
 msgid "Counts include all completed batches, including forms already indexed. If more source posts remain, use Continue discovery. These diagnostics expire after one hour."
 msgstr "Die Zahlen umfassen alle abgeschlossenen Durchläufe, auch bereits indexierte Formulare. Falls weitere Quellbeiträge ausstehen, nutzen Sie „Suche fortsetzen“. Diese Diagnosedaten verfallen nach einer Stunde."
 
-#: includes/admin-menu.php:267
+#: includes/admin-menu.php:320
 msgid "Detected Forms Requiring Attention"
 msgstr "Gefundene Formulare, die Aufmerksamkeit benötigen"
 
-#: includes/admin-menu.php:268
+#: includes/admin-menu.php:321
 msgid "Up to 100 diagnostics are shown. No source page content has been modified."
 msgstr "Es werden bis zu 100 Diagnoseeinträge angezeigt. Der Inhalt der Quellseiten wurde nicht verändert."
 
-#: includes/admin-menu.php:273
+#: includes/admin-menu.php:326
 msgid "Format"
 msgstr "Format"
 
-#: includes/admin-menu.php:274
+#: includes/admin-menu.php:327
 msgid "Next Step"
 msgstr "Nächster Schritt"
 
-#: includes/admin-menu.php:288
+#: includes/admin-menu.php:341
 msgid "Legacy Divi shortcode"
 msgstr "Alter Divi-Shortcode"
 
-#: includes/admin-menu.php:288
+#: includes/admin-menu.php:341
 msgid "Divi 5 block"
 msgstr "Divi-5-Block"
 
-#: includes/admin-menu.php:291
+#: includes/admin-menu.php:344
 msgid "No persistent module UUID was saved. Open or migrate this source in the Divi 5 Builder. If saving alone does not assign an ID, test a newly added or duplicated Contact Form on staging. Run discovery again afterward. Positional IDs are not used because they could mix answers after reordering."
 msgstr "Es wurde keine dauerhafte Modul-UUID gespeichert. Öffnen oder migrieren Sie diese Quelle im Divi-5-Builder. Wird durch reines Speichern keine ID vergeben, testen Sie ein neu hinzugefügtes oder dupliziertes Kontaktformular auf einer Staging-Umgebung und starten Sie danach die Suche erneut. Positionsbasierte IDs werden nicht verwendet, da sie Antworten nach einer Umsortierung vermischen könnten."
 
-#: includes/admin-menu.php:293
+#: includes/admin-menu.php:346
 msgid "The form was found, but its index record could not be saved. Check the database and retry."
 msgstr "Das Formular wurde gefunden, sein Indexeintrag konnte aber nicht gespeichert werden. Prüfen Sie die Datenbank und versuchen Sie es erneut."
 
-#: includes/admin-menu.php:339
+#: includes/admin-menu.php:392
 msgid "Submission"
 msgstr "Einsendung"
 
-#: includes/admin-menu.php:340
+#: includes/admin-menu.php:393
 msgid "Back to submissions"
 msgstr "Zurück zu den Einsendungen"
 
-#: includes/admin-menu.php:343
+#: includes/admin-menu.php:396
 msgid "Field / ID"
 msgstr "Feld / ID"
 
-#: includes/admin-menu.php:343
+#: includes/admin-menu.php:396
 #: includes/mail-templates.php:248
 msgid "Value"
 msgstr "Wert"
 
-#: includes/admin-menu.php:358
-#: includes/submission-list.php:154
+#: includes/admin-menu.php:411
+#: includes/submission-list.php:155
 msgid "Mark as read"
 msgstr "Als gelesen markieren"
 
-#: includes/admin-menu.php:361
+#: includes/admin-menu.php:414
 msgid "Restore submission"
 msgstr "Einsendung wiederherstellen"
 
-#: includes/admin-menu.php:362
+#: includes/admin-menu.php:415
 msgid "I confirm that this submission should be permanently deleted."
 msgstr "Ich bestätige, dass diese Einsendung endgültig gelöscht werden soll."
 
-#: includes/admin-menu.php:363
-#: includes/submission-list.php:152
+#: includes/admin-menu.php:416
+#: includes/submission-list.php:153
 msgid "Delete permanently"
 msgstr "Endgültig löschen"
 
-#: includes/admin-menu.php:365
-#: includes/submission-list.php:156
+#: includes/admin-menu.php:418
+#: includes/submission-list.php:157
 msgid "Move to Trash"
 msgstr "In den Papierkorb verschieben"
 
-#: includes/admin-menu.php:381
+#: includes/admin-menu.php:434
 #: includes/submission-actions.php:90
 msgid "Use a POST request for submission actions."
 msgstr "Verwenden Sie eine POST-Anfrage für Aktionen an Einsendungen."
 
-#: includes/admin-menu.php:394
+#: includes/admin-menu.php:447
 msgid "The submission does not exist."
 msgstr "Die Einsendung existiert nicht."
 
-#: includes/admin-menu.php:405
-#: includes/admin-menu.php:411
+#: includes/admin-menu.php:458
+#: includes/admin-menu.php:464
 msgid "Choose one submission action."
 msgstr "Wählen Sie genau eine Aktion für Einsendungen."
 
-#: includes/divi-integration.php:38
-msgid "Default / Disabled"
-msgstr "Standard / Deaktiviert"
-
-#: includes/divi-integration.php:55
-msgid "Notification Template"
-msgstr "Benachrichtigungsvorlage"
-
-#: includes/divi-integration.php:56
-msgid "Replace the existing recipient email with a published HTML template. Default keeps Divi delivery unchanged."
-msgstr "Ersetzt die bestehende Empfänger-E-Mail durch eine veröffentlichte HTML-Vorlage. „Standard“ lässt den Divi-Versand unverändert."
-
-#: includes/divi-integration.php:61
-msgid "Sender Confirmation Template"
-msgstr "Bestätigungsvorlage für Absender"
-
-#: includes/divi-integration.php:62
-msgid "Optional confirmation, sent only after the recipient email succeeds. Disabled by default."
-msgstr "Optionale Bestätigung, die erst nach erfolgreichem Empfänger-Versand gesendet wird. Standardmäßig deaktiviert."
-
-#: includes/divi-integration.php:67
-msgid "Sender Email Field ID"
-msgstr "Feld-ID der Absender-E-Mail"
-
-#: includes/divi-integration.php:68
-msgid "Stable ID of an Email-type field. Leave blank for email. A valid Email field is required for confirmations."
-msgstr "Stabile ID eines Feldes vom Typ E-Mail. Leer lassen für „email“. Für Bestätigungen ist ein gültiges E-Mail-Feld erforderlich."
-
-#: includes/divi-integration.php:73
+#: includes/divi-integration.php:75
 msgid "Save Submissions"
 msgstr "Einsendungen speichern"
 
-#: includes/divi-integration.php:74
+#: includes/divi-integration.php:76
 msgid "Off by default. Enable only after defining your consent and retention policy. Validated field values will be stored in Forms."
 msgstr "Standardmäßig aus. Aktivieren Sie dies erst, nachdem Einwilligung und Aufbewahrungsregeln geklärt sind. Validierte Feldwerte werden unter „Formulare“ gespeichert."
 
-#: includes/divi-integration.php:78
+#: includes/divi-integration.php:80
 msgid "No"
 msgstr "Nein"
 
-#: includes/divi-integration.php:79
+#: includes/divi-integration.php:81
 msgid "Yes"
 msgstr "Ja"
 
-#: includes/divi-integration.php:174
+#: includes/divi-integration.php:176
 msgid "Contact Form"
 msgstr "Kontaktformular"
 
-#: includes/divi-integration.php:187
+#: includes/divi-integration.php:189
 msgid "The Divi form has no stable identity."
 msgstr "Das Divi-Formular hat keine stabile Identität."
 
-#: includes/divi-integration.php:335
+#: includes/divi-integration.php:337
 msgid "The source of this Divi form is ambiguous. Save or rediscover its source page first."
 msgstr "Die Quelle dieses Divi-Formulars ist nicht eindeutig. Speichern oder suchen Sie die Quellseite zuerst erneut."
 
@@ -327,19 +298,19 @@ msgstr "GitHub hat keine veröffentlichte stabile Version zurückgegeben."
 msgid "The release has an invalid version tag."
 msgstr "Die Version hat ein ungültiges Versionskürzel."
 
-#: includes/github-updater.php:44
+#: includes/github-updater.php:46
 msgid "The release is missing its expected plugin ZIP. No package will be offered."
 msgstr "Der Version fehlt das erwartete Plugin-ZIP. Es wird kein Paket angeboten."
 
-#: includes/github-updater.php:115
+#: includes/github-updater.php:129
 msgid "GitHub could not be reached. Check the server’s network, TLS and proxy configuration."
 msgstr "GitHub war nicht erreichbar. Prüfen Sie Netzwerk, TLS und Proxy-Konfiguration des Servers."
 
-#: includes/github-updater.php:117
+#: includes/github-updater.php:131
 msgid "GitHub’s request limit has been reached. Try again after the rate limit resets."
 msgstr "Das Anfragelimit von GitHub ist erreicht. Versuchen Sie es nach dem Zurücksetzen des Limits erneut."
 
-#: includes/github-updater.php:119
+#: includes/github-updater.php:133
 msgid "GitHub returned an unsuccessful HTTP response. Check the status code below and retry later."
 msgstr "GitHub hat mit einem Fehlerstatus geantwortet. Prüfen Sie den Statuscode unten und versuchen Sie es später erneut."
 
@@ -490,92 +461,89 @@ msgstr "Betreff und HTML müssen Text sein."
 msgid "The mail template needs a subject and HTML content."
 msgstr "Die E-Mail-Vorlage benötigt einen Betreff und HTML-Inhalt."
 
-#: includes/privacy-admin.php:24
-#: includes/privacy-admin.php:25
-#: includes/privacy-admin.php:83
+#: includes/privacy-admin.php:88
+#: includes/privacy-admin.php:89
+#: includes/privacy-admin.php:147
 msgid "Privacy & Retention"
 msgstr "Datenschutz & Aufbewahrung"
 
-#: includes/privacy-admin.php:39
-#: includes/submission-privacy.php:280
+#: includes/privacy-admin.php:103
+#: includes/submission-privacy.php:320
 msgid "You are not allowed to change retention settings."
 msgstr "Sie haben keine Berechtigung, die Aufbewahrungseinstellungen zu ändern."
 
-#: includes/privacy-admin.php:42
+#: includes/privacy-admin.php:27
+#: includes/privacy-admin.php:106
 msgid "Use a POST request to save privacy settings."
 msgstr "Verwenden Sie eine POST-Anfrage, um Datenschutzeinstellungen zu speichern."
 
-#: includes/privacy-admin.php:46
+#: includes/privacy-admin.php:110
 msgid "Enter a retention period before enabling deletion."
 msgstr "Geben Sie eine Aufbewahrungsfrist an, bevor Sie die Löschung aktivieren."
 
-#: includes/privacy-admin.php:75
+#: includes/privacy-admin.php:139
 msgid "You are not allowed to access privacy settings."
 msgstr "Sie haben keine Berechtigung, auf die Datenschutzeinstellungen zuzugreifen."
 
-#: includes/privacy-admin.php:85
+#: includes/privacy-admin.php:149
 msgid "Privacy settings saved."
 msgstr "Datenschutzeinstellungen gespeichert."
 
-#: includes/privacy-admin.php:87
+#: includes/privacy-admin.php:151
 msgid "Choose a retention period between 1 and 3650 days, or switch automatic deletion off."
 msgstr "Wählen Sie eine Aufbewahrungsfrist zwischen 1 und 3650 Tagen oder schalten Sie die automatische Löschung aus."
 
-#: includes/privacy-admin.php:89
+#: includes/privacy-admin.php:153
 msgid "Stored answers are kept until someone deletes them. Automatic deletion is OFF by default and only runs for a period you configure here."
 msgstr "Gespeicherte Antworten bleiben erhalten, bis sie jemand löscht. Die automatische Löschung ist standardmäßig AUS und läuft nur für eine hier festgelegte Frist."
 
-#: includes/privacy-admin.php:92
+#: includes/privacy-admin.php:156
 msgid "Automatic deletion"
 msgstr "Automatische Löschung"
 
 #. translators: %d: number of days after which stored answers are deleted.
-#: includes/privacy-admin.php:96
+#: includes/privacy-admin.php:160
 #, php-format
 msgid "Enabled after %d days"
 msgstr "Aktiv nach %d Tagen"
 
-#: includes/privacy-admin.php:98
+#: includes/privacy-admin.php:162
 msgid "Disabled — nothing is deleted automatically"
 msgstr "Deaktiviert — es wird nichts automatisch gelöscht"
 
-#: includes/privacy-admin.php:102
+#: includes/privacy-admin.php:166
 msgid "Last cleanup"
 msgstr "Letzte Bereinigung"
 
 #. translators: %1$s: date and time of the last cleanup, %2$d: number of deleted answers, %3$d: configured retention period in days.
-#: includes/privacy-admin.php:106
+#: includes/privacy-admin.php:170
 #, php-format
 msgid "%1$s — %2$d submissions removed (configured period: %3$d days)"
 msgstr "%1$s — %2$d Einsendungen entfernt (konfigurierte Frist: %3$d Tage)"
 
-#: includes/privacy-admin.php:108
+#: includes/privacy-admin.php:172
 msgid "No cleanup has run yet."
 msgstr "Es wurde noch keine Bereinigung ausgeführt."
 
-#: includes/privacy-admin.php:117
+#: includes/privacy-admin.php:181
 msgid "Permanently delete stored answers after the period below"
 msgstr "Gespeicherte Antworten nach der unten festgelegten Frist endgültig löschen"
 
-#: includes/privacy-admin.php:118
+#: includes/privacy-admin.php:182
 msgid "Retention period (days, 1–3650)"
 msgstr "Aufbewahrungsfrist (Tage, 1–3650)"
 
-#: includes/privacy-admin.php:120
+#: includes/privacy-admin.php:184
 msgid "This permanently deletes answers in Active and Trash once they are older than the period. It cannot be undone, forms and templates are never deleted, and up to 200 answers are removed per daily run. Only enable it where your privacy policy and consent cover it."
 msgstr "Dies löscht Antworten unter „Aktiv“ und im Papierkorb endgültig, sobald sie älter als die Frist sind. Das lässt sich nicht rückgängig machen, Formulare und Vorlagen werden nie gelöscht, und pro täglichem Lauf werden bis zu 200 Antworten entfernt. Aktivieren Sie dies nur dort, wo Datenschutzerklärung und Einwilligung es abdecken."
 
-#: includes/privacy-admin.php:121
+#: includes/privacy-admin.php:185
 msgid "Save privacy settings"
 msgstr "Datenschutzeinstellungen speichern"
 
-#: includes/privacy-admin.php:123
+#: includes/privacy-admin.php:187
 msgid "WordPress privacy tools"
 msgstr "Datenschutz-Werkzeuge von WordPress"
-
-#: includes/privacy-admin.php:124
-msgid "Export and erase requests for stored answers are handled under Tools → Export Personal Data and Tools → Erase Personal Data. Only records with the exactly verified email address are returned or erased; older ambiguous records are reported for manual review instead of being guessed."
-msgstr "Export- und Löschanträge für gespeicherte Antworten werden unter Werkzeuge → Persönliche Daten exportieren und Werkzeuge → Persönliche Daten löschen bearbeitet. Nur Datensätze mit der exakt bestätigten E-Mail-Adresse werden herausgegeben oder gelöscht; ältere mehrdeutige Datensätze werden zur manuellen Prüfung gemeldet, statt geraten zu werden."
 
 #: includes/submission-actions.php:25
 msgid "You are not allowed to manage submissions."
@@ -676,21 +644,21 @@ msgid "Submission ID"
 msgstr "Einsendungs-ID"
 
 #: includes/submission-export.php:172
-#: includes/submission-list.php:182
-#: includes/submission-privacy.php:161
+#: includes/submission-list.php:183
+#: includes/submission-privacy.php:174
 msgid "Received"
 msgstr "Erhalten"
 
 #: includes/submission-export.php:172
 #: includes/submission-filter-ui.php:120
 #: includes/submission-list.php:54
-#: includes/submission-list.php:183
+#: includes/submission-list.php:184
 msgid "Status"
 msgstr "Status"
 
 #: includes/submission-export.php:172
 #: includes/submission-list.php:61
-#: includes/submission-list.php:185
+#: includes/submission-list.php:186
 msgid "Internal note"
 msgstr "Interne Notiz"
 
@@ -703,12 +671,12 @@ msgstr "Feldbeschriftung [%s]"
 #: includes/submission-export.php:187
 #: includes/submission-filter-ui.php:124
 #: includes/submission-list.php:57
-#: includes/submission-list.php:215
+#: includes/submission-list.php:216
 msgid "Read"
 msgstr "Gelesen"
 
 #: includes/submission-export.php:187
-#: includes/submission-list.php:215
+#: includes/submission-list.php:216
 msgid "New"
 msgstr "Neu"
 
@@ -829,112 +797,102 @@ msgid "Cancel"
 msgstr "Abbrechen"
 
 #. translators: %d: number of submissions matching the current filters.
-#: includes/submission-list.php:118
+#: includes/submission-list.php:119
 #, php-format
 msgid "%d matching submissions"
 msgstr "%d passende Einsendungen"
 
-#: includes/submission-list.php:122
+#: includes/submission-list.php:123
 msgid "Submission changes saved."
 msgstr "Änderungen an den Einsendungen gespeichert."
 
-#: includes/submission-list.php:124
+#: includes/submission-list.php:125
 msgid "Select submissions on this page for bulk actions. Export all includes every page of this form. Original submitted values cannot be edited."
 msgstr "Wählen Sie Einsendungen auf dieser Seite für Sammelaktionen aus. „Alle exportieren“ umfasst jede Seite dieses Formulars. Ursprünglich gesendete Werte können nicht bearbeitet werden."
 
-#: includes/submission-list.php:131
+#: includes/submission-list.php:132
 msgid "Export filtered Trash to Excel"
 msgstr "Gefilterten Papierkorb nach Excel exportieren"
 
-#: includes/submission-list.php:131
+#: includes/submission-list.php:132
 msgid "Export filtered to Excel"
 msgstr "Gefilterte nach Excel exportieren"
 
-#: includes/submission-list.php:135
+#: includes/submission-list.php:136
 msgid "Export all to Excel"
 msgstr "Alle nach Excel exportieren"
 
-#: includes/submission-list.php:136
+#: includes/submission-list.php:137
 msgid "XLSX · up to 10,000 submissions per export. Includes internal notes; handle downloads as private data."
 msgstr "XLSX · bis zu 10.000 Einsendungen pro Export. Enthält interne Notizen; behandeln Sie Downloads als vertrauliche Daten."
 
-#: includes/submission-list.php:147
-#: includes/submission-list.php:149
+#: includes/submission-list.php:148
+#: includes/submission-list.php:150
 msgid "Bulk actions"
 msgstr "Sammelaktionen"
 
-#: includes/submission-list.php:151
+#: includes/submission-list.php:152
 msgid "Restore selected"
 msgstr "Ausgewählte wiederherstellen"
 
-#: includes/submission-list.php:155
+#: includes/submission-list.php:156
 msgid "Mark as unread"
 msgstr "Als ungelesen markieren"
 
-#: includes/submission-list.php:161
+#: includes/submission-list.php:162
 msgid "Export selected to Excel"
 msgstr "Ausgewählte nach Excel exportieren"
 
-#: includes/submission-list.php:163
+#: includes/submission-list.php:164
 msgid "Apply"
 msgstr "Anwenden"
 
 #. translators: %d: number of submissions selected in the bulk form.
-#: includes/submission-list.php:166
+#: includes/submission-list.php:167
 #, php-format
 msgid "%d selected"
 msgstr "%d ausgewählt"
 
-#: includes/submission-list.php:171
+#: includes/submission-list.php:172
 msgid "I confirm permanent deletion of the selected submissions. This cannot be undone."
 msgstr "Ich bestätige die endgültige Löschung der ausgewählten Einsendungen. Das lässt sich nicht rückgängig machen."
 
-#: includes/submission-list.php:181
+#: includes/submission-list.php:182
 msgid "Select all submissions on this page"
 msgstr "Alle Einsendungen auf dieser Seite auswählen"
 
-#: includes/submission-list.php:184
+#: includes/submission-list.php:185
 msgid "Preview"
 msgstr "Vorschau"
 
-#: includes/submission-list.php:189
+#: includes/submission-list.php:190
 msgid "No submissions match these filters."
 msgstr "Keine Einsendungen entsprechen diesen Filtern."
 
 #. translators: %d: submission ID shown in the checkbox label.
-#: includes/submission-list.php:211
+#: includes/submission-list.php:212
 #, php-format
 msgid "Select submission #%d"
 msgstr "Einsendung #%d auswählen"
 
 #: includes/submission-privacy.php:28
 #: includes/submission-privacy.php:42
-#: includes/submission-privacy.php:173
-#: includes/submission-privacy.php:181
+#: includes/submission-privacy.php:186
+#: includes/submission-privacy.php:194
+#: includes/submission-privacy.php:207
 msgid "Advanced Divi Forms submissions"
 msgstr "Einsendungen von Advanced Divi Forms"
 
-#: includes/submission-privacy.php:185
+#: includes/submission-privacy.php:198
+#: includes/submission-privacy.php:211
 msgid "Note"
 msgstr "Notiz"
 
-#: includes/submission-privacy.php:186
-msgid "Some older submissions could not be matched to a verified email address and are not included. Ask the site administrator to review them manually."
-msgstr "Einige ältere Einsendungen konnten keiner bestätigten E-Mail-Adresse zugeordnet werden und sind nicht enthalten. Bitten Sie die Administration der Website, sie manuell zu prüfen."
-
-#: includes/submission-privacy.php:221
-msgid "Older submissions without a verified email address were retained for manual review; no record was assigned by guesswork."
-msgstr "Ältere Einsendungen ohne bestätigte E-Mail-Adresse wurden zur manuellen Prüfung aufbewahrt; kein Datensatz wurde geraten zugeordnet."
-
-#: includes/submission-privacy.php:224
+#: includes/submission-privacy.php:264
 msgid "Some matched submissions could not be deleted and must be reviewed manually."
 msgstr "Einige zugeordnete Einsendungen konnten nicht gelöscht werden und müssen manuell geprüft werden."
 
-#: includes/submission-privacy.php:245
-msgid "When a site administrator enables answer storage for a contact form, the submitted field values are saved privately, together with the available field labels, read status and internal notes. The plugin does not collect IP addresses or browser details. Optional retention permanently deletes stored answers after the configured period; it is off by default. Administrators can export, restore, delete or erase answers, and WordPress privacy export/erasure requests are matched only by an exact verified email address. Older records without a verified address are reviewed manually instead of being guessed."
-msgstr "Wenn eine Administration das Speichern von Antworten für ein Kontaktformular aktiviert, werden die gesendeten Feldwerte privat gespeichert, zusammen mit den verfügbaren Feldbeschriftungen, dem Lesestatus und internen Notizen. Das Plugin erfasst keine IP-Adressen und keine Browserdaten. Die optionale Aufbewahrung löscht gespeicherte Antworten nach der konfigurierten Frist endgültig; sie ist standardmäßig aus. Administratoren können Antworten exportieren, wiederherstellen, löschen oder endgültig entfernen, und Export- und Löschanfragen von WordPress werden nur bei exakt bestätigter E-Mail-Adresse zugeordnet. Ältere Datensätze ohne bestätigte Adresse werden manuell geprüft, statt geraten zu werden."
-
-#: includes/submission-privacy.php:285
+#: includes/submission-privacy.php:325
 msgid "Choose a retention period between 1 and 3650 days before enabling automatic deletion."
 msgstr "Wählen Sie eine Aufbewahrungsfrist zwischen 1 und 3650 Tagen, bevor Sie die automatische Löschung aktivieren."
 
@@ -1078,3 +1036,124 @@ msgstr "Diese Schaltfläche ruft eine neue GitHub-Version ab und aktualisiert di
 #: includes/update-admin.php:133
 msgid "Open Plugins"
 msgstr "Plugins öffnen"
+
+#: includes/submission-privacy.php:80
+#: includes/submission-privacy.php:251
+msgid "The privacy scan was interrupted. Restart the request from the first page."
+msgstr "Die Datenschutzprüfung wurde unterbrochen. Bitte starte die Anfrage erneut auf der ersten Seite."
+
+#: includes/privacy-admin.php:24
+msgid "Only administrators can change privacy settings."
+msgstr "Nur Administratoren dürfen die Datenschutzeinstellungen ändern."
+
+#: includes/privacy-admin.php:37
+msgid "Choose how to handle privacy requests."
+msgstr "Wähle aus, wie Datenschutzanfragen bearbeitet werden sollen."
+
+#: includes/privacy-admin.php:42
+msgid "Could not save the privacy setting."
+msgstr "Die Datenschutzeinstellung konnte nicht gespeichert werden."
+
+#: includes/privacy-admin.php:59
+msgid "Manual review"
+msgstr "Manuelle Prüfung"
+
+#: includes/privacy-admin.php:60
+msgid "Exact email match"
+msgstr "Exakte E-Mail-Übereinstimmung"
+
+#: includes/privacy-admin.php:63
+msgid "Privacy requests for this form"
+msgstr "Datenschutzanfragen für dieses Formular"
+
+#: includes/privacy-admin.php:64
+msgid "A matching email address does not prove who submitted the form. Manual review withholds all matching answers from WordPress privacy exports and erasures, including existing answers and Trash. Check identity separately. This does not affect Excel exports or automatic retention."
+msgstr "Eine übereinstimmende E-Mail-Adresse beweist nicht, wer das Formular ausgefüllt hat. Bei manueller Prüfung werden passende Antworten bei WordPress-Datenschutzanfragen weder exportiert noch gelöscht. Das gilt auch für bestehende Antworten und den Papierkorb. Prüfe die Identität separat. Excel-Exporte und automatische Löschfristen bleiben unverändert."
+
+#: includes/privacy-admin.php:69
+msgid "Processing mode"
+msgstr "Bearbeitungsmodus"
+
+#: includes/privacy-admin.php:74
+msgid "Save mode"
+msgstr "Modus speichern"
+
+#: includes/privacy-admin.php:188
+msgid "Use Tools → Export Personal Data or Tools → Erase Personal Data. An exact email match does not establish identity. For sensitive forms, open the submissions list and choose Privacy requests for this form → Manual review."
+msgstr "Nutze Werkzeuge → Personenbezogene Daten exportieren oder Personenbezogene Daten löschen. Eine übereinstimmende E-Mail-Adresse ist kein Identitätsnachweis. Öffne bei sensiblen Formularen die Antwortliste und wähle Datenschutzanfragen für dieses Formular → Manuelle Prüfung."
+
+#: includes/submission-privacy.php:199
+msgid "Some older submissions could not be matched to a single email address and are not included. Ask the site administrator to review them manually."
+msgstr "Einige ältere Antworten konnten keiner eindeutigen E-Mail-Adresse zugeordnet werden und sind nicht enthalten. Bitte wende dich zur manuellen Prüfung an die Website-Administration."
+
+#: includes/submission-privacy.php:212
+msgid "Some answers require a separate identity check. Contact the site administrator for manual review."
+msgstr "Einige Antworten erfordern eine gesonderte Identitätsprüfung. Bitte wende dich zur manuellen Prüfung an die Website-Administration."
+
+#: includes/submission-privacy.php:258
+msgid "Older submissions without an unambiguous email match were retained for manual review."
+msgstr "Ältere Antworten ohne eindeutige E-Mail-Zuordnung wurden zur manuellen Prüfung aufbewahrt."
+
+#: includes/submission-privacy.php:261
+msgid "Answers requiring manual review were retained. Verify the requester’s connection to each submission before acting."
+msgstr "Antworten mit manueller Prüfung wurden aufbewahrt. Prüfe vor der Bearbeitung, ob die anfragende Person die jeweilige Antwort abgegeben hat."
+
+#: includes/submission-privacy.php:285
+msgid "When answer storage is enabled, submitted fields, available labels, read status and internal notes are stored privately. The plugin does not collect IP addresses or browser details. Optional automatic deletion is off by default. Privacy requests use exact email matches, not proof of who submitted the form. Ambiguous records and answers from forms set to manual review are excluded from automated privacy exports and erasures."
+msgstr "Bei aktivierter Speicherung werden Eingaben, verfügbare Feldbeschriftungen, Lesestatus und interne Notizen nicht öffentlich gespeichert. Das Plugin erfasst keine IP-Adressen oder Browserdetails. Die automatische Löschung ist standardmäßig deaktiviert. Bei Datenschutzanfragen werden E-Mail-Adressen exakt abgeglichen. Das belegt nicht, wer das Formular ausgefüllt hat. Uneindeutige Antworten und Antworten von Formularen mit manueller Prüfung werden bei Datenschutzanfragen nicht automatisch exportiert oder gelöscht."
+
+#: includes/github-updater.php:49
+msgid "The release is missing its matching ZIP signature. No package will be offered."
+msgstr "Die passende ZIP-Signatur fehlt in dieser Veröffentlichung. Es wird kein Update angeboten."
+
+#: includes/signed-updates.php:41
+msgid "Update blocked: the release signature could not be verified. Check the release files and PHP Sodium support."
+msgstr "Update blockiert: Die Signatur konnte nicht geprüft werden. Prüfe die Release-Dateien und die Sodium-Unterstützung von PHP."
+
+#: includes/admin-menu.php:244
+msgid "Current forms"
+msgstr "Aktuelle Formulare"
+
+#: includes/admin-menu.php:245
+msgid "Archive"
+msgstr "Archiv"
+
+#: includes/admin-menu.php:248
+msgid "These forms were removed from their source pages or the pages were deleted. You can still view saved submissions here."
+msgstr "Diese Formulare wurden von der Seite entfernt oder die Seite wurde gelöscht. Gespeicherte Antworten kannst du hier weiterhin einsehen."
+
+#: includes/admin-menu.php:268
+msgid "The archive is empty."
+msgstr "Das Archiv ist leer."
+
+#: includes/divi-integration.php:38
+msgid "Use Divi email"
+msgstr "Divi-Standardmail verwenden"
+
+#: includes/divi-integration.php:54
+msgid "No confirmation"
+msgstr "Keine Bestätigung"
+
+#: includes/divi-integration.php:57
+msgid "1. Notification to Divi recipients"
+msgstr "1. Benachrichtigung an Divi-Empfänger"
+
+#: includes/divi-integration.php:58
+msgid "Divi sends this email to the addresses in its Email field. A template replaces the subject and message, not the recipients. It does not send another email."
+msgstr "Divi sendet diese Mail an die in Divi hinterlegten Empfänger. Eine Vorlage ersetzt nur Betreff und Inhalt. Sie löst keine zusätzliche Mail aus."
+
+#: includes/divi-integration.php:63
+msgid "2. Confirmation to the visitor"
+msgstr "2. Bestätigung an die ausfüllende Person"
+
+#: includes/divi-integration.php:64
+msgid "Optional extra email to the address entered in the form field below. Sent only after Divi reports success."
+msgstr "Optionale zusätzliche Mail an die Adresse aus dem unten angegebenen Formularfeld. Sie wird erst versendet, wenn Divi den Versand der ersten Mail als erfolgreich meldet."
+
+#: includes/divi-integration.php:69
+msgid "Visitor email field ID"
+msgstr "Feld-ID für die Bestätigungsadresse"
+
+#: includes/divi-integration.php:70
+msgid "Enter the ID of the visitor’s email field, not an address. Leave blank to use the field with ID email."
+msgstr "Gib die ID des E-Mail-Felds im Formular ein, keine Adresse. Bei leerer Angabe wird das Feld mit der ID „email“ verwendet."
