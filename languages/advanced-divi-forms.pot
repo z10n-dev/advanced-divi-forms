@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Advanced Divi Forms 0.14.0\n"
+"Project-Id-Version: Advanced Divi Forms 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/advanced-divi-forms\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-18T23:18:43+00:00\n"
+"POT-Creation-Date: 2026-12-19T08:50:29+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: advanced-divi-forms\n"
@@ -79,7 +79,7 @@ msgid "These forms were removed from their source pages or the pages were delete
 msgstr ""
 
 #: includes/admin-menu.php:250
-msgid "Divi 5 forms are registered when their source page is saved or rendered. Discover existing forms below. Saving answers must be explicitly enabled in each form’s Email settings."
+msgid "Divi 5 forms are registered when their source page is saved or rendered. Discover existing forms below. Saving answers must be explicitly enabled under Form submissions in each form’s Content tab."
 msgstr ""
 
 #: includes/admin-menu.php:255
@@ -283,15 +283,27 @@ msgstr ""
 msgid "Yes"
 msgstr ""
 
-#: includes/divi-integration.php:176
+#: includes/divi-integration.php:149
+msgid "Email: Notification"
+msgstr ""
+
+#: includes/divi-integration.php:150
+msgid "Email: Visitor confirmation"
+msgstr ""
+
+#: includes/divi-integration.php:151
+msgid "Form submissions"
+msgstr ""
+
+#: includes/divi-integration.php:187
 msgid "Contact Form"
 msgstr ""
 
-#: includes/divi-integration.php:189
+#: includes/divi-integration.php:200
 msgid "The Divi form has no stable identity."
 msgstr ""
 
-#: includes/divi-integration.php:337
+#: includes/divi-integration.php:348
 msgid "The source of this Divi form is ambiguous. Save or rediscover its source page first."
 msgstr ""
 

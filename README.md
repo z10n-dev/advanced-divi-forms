@@ -5,6 +5,20 @@ contact forms, with **GitHub Releases → native WordPress auto-updates**.
 The integration is verified against the locally supplied **Divi 5.16.0** source.
 Without a selected template, the native recipient email remains unchanged.
 
+## Distribution channels
+
+Release 1.0.0 uses one codebase and two alternative packages. Do not install both.
+Use `bash scripts/build-plugin.sh` in a clean checkout for the signed GitHub
+channel (signing happens in release CI only). Then run
+`bash scripts/build-directory.sh` with WP-CLI, PHP, Python 3 and zip installed.
+Only `dist/wordpress-org/advanced-divi-forms.zip` is for WordPress.org submission.
+It contains no update client, signing hook or update settings. The GitHub-specific
+update instructions below do not apply to the directory edition. Directory images
+belong in SVN `/assets`, outside the plugin ZIP, after approval. A fresh install
+uses the channel supplied by its package. Back up before switching channels;
+do not uninstall the plugin to switch. In particular an active GitHub installation
+rejects unsigned upgrades; use a manual file replacement while deactivated.
+
 ## Requirements and support
 
 - Divi **5.16.0 or newer**, tested against 5.16.0. Without Divi, or on Divi 4, the
@@ -109,15 +123,17 @@ bounded before rendering (approximately 1 MiB). Errors leave stored content alon
 
 1. Create and publish templates under **Forms → Mail Templates**.
 2. Reload the Divi Visual Builder after publishing templates. Open the native
-   **Contact Form → Content → Email** group:
-   - **Notification Template** replaces the subject/body of Divi's existing email.
+   **Contact Form → Content** tab:
+   - **Email: Notification** lists Email Address first, then the notification template.
+     Selecting a published template hides Message Pattern without clearing it.
+     Select **Use Divi email** to show the original pattern again. The template replaces the subject/body of Divi's existing email.
      Recipient addresses, Reply-To and SMTP plugins remain in Divi/WordPress's
      existing delivery path. Default keeps the original message.
-   - **Sender Confirmation Template** is disabled by default. When selected, one
+   - **Email: Visitor confirmation** is disabled by default. When selected, one
      confirmation is sent only if the original recipient email succeeds.
-   - **Sender Email Field ID** defaults to `email`. The corresponding submitted
+   - **Visitor email field ID** defaults to `email`. The corresponding submitted
      field must be an Email-type field and contain a valid single email address.
-   - **Save Submissions** is **off by default**. Enable it only after establishing
+   - **Form submissions → Save Submissions** is **off by default**. Enable it only after establishing
      your site's consent, access and retention policy. When enabled, all validated
      fields surviving Divi's conditional logic are saved as plain text.
 3. Save the page and test a submission on staging, including captcha failures and

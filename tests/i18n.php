@@ -40,7 +40,13 @@ adf_i18n_expect( count( $pot->entries ) >= 200, 'The template must cover the adm
 adf_i18n_expect( count( $de->entries ) === count( $pot->entries ), 'Every template string needs a German translation, got ' . count( $de->entries ) . ' of ' . count( $pot->entries ) . '.' );
 adf_i18n_expect( 'de_DE' === ( $de->headers['Language'] ?? '' ), 'The German catalogue must declare its language, got ' . ( $de->headers['Language'] ?? 'none' ) . '.' );
 
-foreach ( array( 'Forms', 'Mail Templates', 'Privacy & Retention', 'Check GitHub now (bypass cache)' ) as $sample ) {
+$samples = array( 'Forms', 'Mail Templates', 'Privacy & Retention' );
+if ( file_exists( dirname( ADF_PLUGIN_FILE ) . '/includes/github-updater.php' ) ) {
+	$samples[] = 'Check GitHub now (bypass cache)';
+} else {
+	adf_i18n_expect( ! isset( $pot->entries['Check GitHub now (bypass cache)'] ), 'Directory edition must omit updater translations.' );
+}
+foreach ( $samples as $sample ) {
 	adf_i18n_expect( isset( $pot->entries[ $sample ] ), 'The template is missing the interface string: ' . $sample );
 }
 
