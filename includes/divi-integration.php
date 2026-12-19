@@ -140,7 +140,18 @@ function adf_enqueue_divi_settings() {
 		return;
 	}
 	wp_enqueue_script( 'adf-divi-settings', plugins_url( 'assets/divi-settings.js', ADF_PLUGIN_FILE ), array( 'divi-vendor-wp-hooks' ), ADF_PLUGIN_VERSION, true );
-	wp_localize_script( 'adf-divi-settings', 'adfDiviSettings', array( 'attribute' => adf_divi_attribute_schema() ) );
+	wp_localize_script(
+		'adf-divi-settings',
+		'adfDiviSettings',
+		array(
+			'attribute' => adf_divi_attribute_schema(),
+			'labels'    => array(
+				'notification' => __( 'Email: Notification', 'advanced-divi-forms' ),
+				'confirmation' => __( 'Email: Visitor confirmation', 'advanced-divi-forms' ),
+				'storage'      => __( 'Form submissions', 'advanced-divi-forms' ),
+			),
+		)
+	);
 	$scripts = wp_scripts();
 	if ( ! in_array( 'adf-divi-settings', $scripts->registered['divi-module-library']->deps, true ) ) {
 		$scripts->registered['divi-module-library']->deps[] = 'adf-divi-settings';

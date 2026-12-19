@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Advanced Divi Forms 0.14.0\n"
+"Project-Id-Version: Advanced Divi Forms 1.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/z10n-dev/advanced-divi-forms/issues\n"
 "Last-Translator: z10n-dev\n"
 "Language-Team: Deutsch\n"
@@ -64,10 +64,6 @@ msgstr "Das Formular existiert nicht."
 #: includes/admin-menu.php:167
 msgid "The submission does not exist for this form."
 msgstr "Diese Einsendung existiert für dieses Formular nicht."
-
-#: includes/admin-menu.php:250
-msgid "Divi 5 forms are registered when their source page is saved or rendered. Discover existing forms below. Saving answers must be explicitly enabled in each form’s Email settings."
-msgstr "Divi-5-Formulare werden registriert, sobald ihre Quellseite gespeichert oder aufgerufen wird. Bereits vorhandene Formulare finden Sie unten über die Suche. Das Speichern von Antworten muss in den E-Mail-Einstellungen jedes Formulars ausdrücklich aktiviert werden."
 
 #: includes/admin-menu.php:255
 msgid "Continue discovery"
@@ -234,15 +230,15 @@ msgstr "Nein"
 msgid "Yes"
 msgstr "Ja"
 
-#: includes/divi-integration.php:176
+#: includes/divi-integration.php:187
 msgid "Contact Form"
 msgstr "Kontaktformular"
 
-#: includes/divi-integration.php:189
+#: includes/divi-integration.php:200
 msgid "The Divi form has no stable identity."
 msgstr "Das Divi-Formular hat keine stabile Identität."
 
-#: includes/divi-integration.php:337
+#: includes/divi-integration.php:348
 msgid "The source of this Divi form is ambiguous. Save or rediscover its source page first."
 msgstr "Die Quelle dieses Divi-Formulars ist nicht eindeutig. Speichern oder suchen Sie die Quellseite zuerst erneut."
 
@@ -1157,3 +1153,19 @@ msgstr "Feld-ID für die Bestätigungsadresse"
 #: includes/divi-integration.php:70
 msgid "Enter the ID of the visitor’s email field, not an address. Leave blank to use the field with ID email."
 msgstr "Gib die ID des E-Mail-Felds im Formular ein, keine Adresse. Bei leerer Angabe wird das Feld mit der ID „email“ verwendet."
+
+#: includes/divi-integration.php:149
+msgid "Email: Notification"
+msgstr "E-Mail: Benachrichtigung"
+
+#: includes/divi-integration.php:150
+msgid "Email: Visitor confirmation"
+msgstr "E-Mail: Bestätigung für Besucher"
+
+#: includes/divi-integration.php:151
+msgid "Form submissions"
+msgstr "Formularantworten"
+
+#: includes/admin-menu.php:250
+msgid "Divi 5 forms are registered when their source page is saved or rendered. Discover existing forms below. Saving answers must be explicitly enabled under Form submissions in each form’s Content tab."
+msgstr "Divi-5-Formulare werden beim Speichern oder Anzeigen der Seite registriert. Bereits vorhandene Formulare finden Sie unten über die Suche. Aktivieren Sie die Speicherung für jedes Formular unter „Inhalt → Formularantworten“."

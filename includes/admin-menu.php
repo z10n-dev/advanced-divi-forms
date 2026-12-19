@@ -247,7 +247,7 @@ function adf_render_forms_overview() {
 		<?php if ( $archive ) : ?>
 			<p><?php esc_html_e( 'These forms were removed from their source pages or the pages were deleted. You can still view saved submissions here.', 'advanced-divi-forms' ); ?></p>
 		<?php else : ?>
-			<p><?php esc_html_e( 'Divi 5 forms are registered when their source page is saved or rendered. Discover existing forms below. Saving answers must be explicitly enabled in each form’s Email settings.', 'advanced-divi-forms' ); ?></p>
+			<p><?php esc_html_e( 'Divi 5 forms are registered when their source page is saved or rendered. Discover existing forms below. Saving answers must be explicitly enabled under Form submissions in each form’s Content tab.', 'advanced-divi-forms' ); ?></p>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="adf_discover_forms">
 				<input type="hidden" name="scan_page" value="<?php echo esc_attr( max( 1, adf_admin_query_id( 'scan_next' ) ) ); ?>">

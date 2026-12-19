@@ -7,6 +7,13 @@ All notable changes to Advanced Divi Forms. The format follows
 
 ## [Unreleased]
 
+## [1.0.0]
+
+- First stable release. Build a separate WordPress.org package without the GitHub updater.
+
+- Separate notification, visitor confirmation and storage controls in the Divi
+  Builder. Preserve the native message pattern while a template is selected.
+
 ## [0.14.0]
 
 ### Changed
@@ -170,7 +177,8 @@ All notable changes to Advanced Divi Forms. The format follows
 
 - Red destructive buttons, consistent spacing and aligned delete confirmations.
 
-[Unreleased]: https://github.com/z10n-dev/advanced-divi-forms/compare/v0.14.0...main
+[Unreleased]: https://github.com/z10n-dev/advanced-divi-forms/compare/v1.0.0...main
+[1.0.0]: https://github.com/z10n-dev/advanced-divi-forms/compare/v0.14.0...v1.0.0
 [0.14.0]: https://github.com/z10n-dev/advanced-divi-forms/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/z10n-dev/advanced-divi-forms/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/z10n-dev/advanced-divi-forms/compare/v0.11.0...v0.12.0
